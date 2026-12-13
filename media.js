@@ -4,7 +4,7 @@
    Triggers: post-match, post-signing, every 3 matches (random event)
 ═══════════════════════════════════════ */
 
-var MEDIA_API_KEY = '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';
+var MEDIA_API_KEY = '';
 var MEDIA_MODEL   = 'nvidia/nemotron-3-ultra-550b-a55b:free';
 var MEDIA_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
