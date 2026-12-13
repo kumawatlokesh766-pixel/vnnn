@@ -1,0 +1,389 @@
+/* ══════════════════════════════════════════════════════════════
+   nav.css — Career shell (v0.2.18)
+
+   Layout contract:
+     .fc26-topnav   → persistent primary navigation (never hides)
+     .fb-carousel   → secondary card carousel (landing state only)
+     content area   → existing feature screens / generated panes
+     focused state  → nav shows: Section  Subtab | inner options
+══════════════════════════════════════════════════════════════ */
+
+:root{
+  --fb-nav-h: 44px;
+  --fb-card-h: clamp(88px, 25vh, 136px);
+  --fb-card-gap: 10px;
+  --fb-side-pad: 14px;
+  --fb-card-w: 200px;              /* measured by nav.js */
+  /* landing: nav + carousel (5px top pad + card + 22px dots) */
+  --fb-content-top: calc(var(--fb-nav-h) + var(--fb-card-h) + 27px);
+}
+#homeScreen{
+  flex-direction: column;
+  overflow: hidden;
+}
+#homeScreen.active{ display: flex; }
+#homeScreen.fb-focused{ --fb-content-top: var(--fb-nav-h); }
+
+/* ── Primary navigation bar ────────────────────────────────── */
+#homeScreen > .fc26-topnav{
+  position: relative !important;
+  top: auto !important; left: auto !important; right: auto !important;
+  flex: 0 0 var(--fb-nav-h);
+  height: var(--fb-nav-h) !important;
+  min-height: var(--fb-nav-h);
+  padding: 0 10px 0 12px !important;
+  background: linear-gradient(180deg, rgba(6,9,16,.92), rgba(6,9,16,.7)) !important;
+  border-bottom: 1px solid rgba(150,175,220,.12) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 40;
+  gap: 0 !important;
+}
+
+/* "Home" is a floating word, not a tab */
+#homeScreen .fb-nav-home{
+  font-family: var(--f-head, 'Segoe UI', Arial, sans-serif);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .3px;
+  color: #ffffff;
+  text-transform: none;
+  padding: 0 12px 0 4px;
+  flex: 0 0 auto;
+  cursor: pointer;
+  text-shadow: 0 2px 8px rgba(0,0,0,.7);
+}
+
+/* nav slot holds the two nav states on top of each other */
+#homeScreen .fb-nav-slot{
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+#homeScreen .fb-nav-slot::before{
+  content: '';
+  position: absolute;
+  left: 0; top: 22%;
+  width: 1px; height: 56%;
+  background: rgba(190,208,240,.22);
+  z-index: 2;
+}
+
+#homeScreen #fbPrimaryNav{
+  position: absolute;
+  inset: 0;
+  height: 100% !important;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  flex-wrap: nowrap !important;
+}
+#homeScreen #fbPrimaryNav::-webkit-scrollbar{ display: none; }
+
+/* Primary tab — floating text, no boxes */
+#homeScreen #fbPrimaryNav .fc26-nav-tab{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 100%;
+  padding: 0 10px !important;
+  background: transparent !important;
+  color: rgba(203,216,240,.44) !important;
+  font-family: var(--f-head, 'Segoe UI', Arial, sans-serif);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color .22s ease;
+  text-shadow: 0 2px 8px rgba(0,0,0,.65);
+}
+#homeScreen #fbPrimaryNav .fc26-nav-tab:hover{ color: rgba(238,244,255,.85) !important; }
+#homeScreen #fbPrimaryNav .fc26-nav-tab.fc26-nav-active{
+  color: #ffffff !important;
+  text-shadow: 0 0 14px rgba(190,215,255,.5), 0 2px 8px rgba(0,0,0,.75);
+}
+#homeScreen #fbPrimaryNav .fc26-nav-tab.fc26-nav-active::after{ display: none !important; }
+
+/* legacy chips injected by squadhub / academy / office modules */
+#homeScreen #fbPrimaryNav .sh-nav-tab,
+#homeScreen #fbPrimaryNav .ac-nav-tab,
+#homeScreen #fbPrimaryNav .of-nav-tab,
+#homeScreen #fbPrimaryNav #hNav-focus,
+#homeScreen #fbPrimaryNav #hNav-sub{ display: none !important; }
+
+/* ── Focused navigation: Section  Subtab | inner options ──── */
+#homeScreen .fb-focus-nav{
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: stretch;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 3;
+}
+#homeScreen.fb-focused #fbPrimaryNav{ opacity: 0; pointer-events: none; }
+#homeScreen.fb-focused .fb-focus-nav{ display: flex; }
+
+#homeScreen .fb-focus-section,
+#homeScreen .fb-focus-sub,
+#homeScreen .fb-focus-opt{
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 100%;
+  padding: 0 10px;
+  font-family: var(--f-head, 'Segoe UI', Arial, sans-serif);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  color: rgba(203,216,240,.44);
+  transition: color .22s ease;
+  text-shadow: 0 2px 8px rgba(0,0,0,.65);
+}
+#homeScreen .fb-focus-section:hover,
+#homeScreen .fb-focus-opt:hover{ color: rgba(238,244,255,.85); }
+
+/* the subtab we are inside — brightest, slightly larger */
+#homeScreen .fb-focus-sub{
+  color: #ffffff;
+  font-size: 11.5px;
+  padding: 0 9px;
+  text-shadow: 0 0 16px rgba(200,220,255,.55), 0 2px 8px rgba(0,0,0,.8);
+}
+
+/* small vertical rule between subtab and its inner options */
+#homeScreen .fb-focus-rule{
+  flex: 0 0 auto;
+  align-self: center;
+  width: 1px;
+  height: 14px;
+  margin: 0 8px;
+  background: rgba(190,208,240,.3);
+}
+
+#homeScreen .fb-focus-opt.is-on{
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(200,220,255,.45), 0 2px 8px rgba(0,0,0,.75);
+}
+#homeScreen .fb-focus-opt .fb-dot-unread{
+  width: 4px; height: 4px; border-radius: 50%;
+  background: #f4d06a; margin-left: 4px;
+}
+
+/* ── Secondary navigation carousel ────────────────────────── */
+.fb-carousel{
+  position: relative;
+  flex: 0 0 auto;
+  padding: 5px var(--fb-side-pad) 0;
+  z-index: 30;
+  transition: opacity .22s ease, transform .26s ease;
+}
+#homeScreen.fb-landing .fb-carousel{
+  margin-top: auto;
+  margin-bottom: auto;
+}
+#homeScreen.fb-dashboard .fb-carousel,
+#homeScreen.fb-focused .fb-carousel{
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+}
+.fb-viewport{
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.fb-viewport.fb-dragging{ cursor: grabbing; }
+.fb-track{
+  display: flex;
+  gap: var(--fb-card-gap);
+  align-items: stretch;
+  will-change: transform;
+  transform: translate3d(0,0,0);
+  transition: transform .38s cubic-bezier(.22,.61,.36,1);
+}
+.fb-track.fb-no-anim{ transition: none; }
+
+.fb-card{
+  flex: 0 0 var(--fb-card-w);
+  width: var(--fb-card-w);
+  height: var(--fb-card-h);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px 10px;
+  border-radius: 9px;
+  box-sizing: border-box;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  border: 1px solid rgba(126,148,196,.18);
+  background: linear-gradient(180deg, rgba(29,35,60,.94) 0%, rgba(15,19,34,.96) 62%, rgba(11,14,26,.98) 100%);
+  box-shadow: 0 8px 20px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.04);
+  transition: background .3s ease, border-color .3s ease, box-shadow .3s ease, transform .18s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.fb-card:active{ transform: scale(.985); }
+.fb-card.is-selected{
+  border-color: rgba(196,214,255,.62);
+  background: linear-gradient(158deg, #4f74c9 0%, #5f6cc0 45%, #6d5bb4 100%);
+  box-shadow: 0 0 0 1px rgba(180,205,255,.28), 0 0 16px rgba(105,140,235,.35), 0 12px 26px rgba(12,20,48,.55);
+}
+.fb-card-title{
+  font-family: var(--f-head, 'Segoe UI', Arial, sans-serif);
+  font-size: 12px; font-weight: 900; letter-spacing: .2px;
+  color: #eaf0ff; line-height: 1.15; text-align: center; margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fb-card-kicker{
+  font-size: 7px; font-weight: 800; letter-spacing: .9px; text-transform: uppercase;
+  color: rgba(138,190,255,.72); text-align: center; margin-bottom: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fb-card-body{
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; overflow: hidden;
+  color: rgba(214,226,246,.66); font-size: 7.5px; line-height: 1.4; text-align: center;
+}
+.fb-card-glyph{
+  font-family: var(--f-head, 'Segoe UI', Arial, sans-serif);
+  font-size: 30px; line-height: 1; color: rgba(236,242,255,.82);
+  text-shadow: 0 2px 10px rgba(0,0,0,.45);
+}
+.fb-card-note{
+  font-size: 7px; letter-spacing: .3px; color: rgba(206,220,244,.55);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.fb-card.is-selected .fb-card-title{ color: #fff; }
+.fb-card.is-selected .fb-card-kicker{ color: rgba(238,246,255,.88); }
+.fb-card.is-selected .fb-card-body,
+.fb-card.is-selected .fb-card-note{ color: rgba(244,249,255,.94); }
+.fb-card.is-selected .fb-card-glyph{ color: #fff; }
+.fb-card.is-selected::after{
+  content: '';
+  position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.7), rgba(255,255,255,0));
+}
+
+.fb-dots{
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  box-sizing: border-box; height: 22px; padding-top: 4px;
+}
+.fb-dot{
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(190,208,240,.22);
+  transition: background .25s ease, width .25s ease;
+}
+.fb-dot.is-on{ width: 14px; border-radius: 3px; background: rgba(210,224,250,.8); }
+.fb-dots.is-empty{ visibility: hidden; }
+
+/* ── Content area (hosted existing screens) ───────────────── */
+#homeScreen .fc26-home-body{
+  flex: 1; min-height: 0;
+  padding-top: 0 !important; margin-top: 0;
+  transition: opacity .2s ease;
+}
+#homeScreen.fb-section-mode .fc26-home-body{ display: none !important; }
+
+.screen.fb-embedded{
+  position: fixed !important;
+  top: var(--fb-content-top, 180px) !important;
+  left: 0 !important; right: 0 !important; bottom: 0 !important;
+  width: auto !important; height: auto !important;
+  z-index: 22;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transition: top .3s cubic-bezier(.22,.61,.36,1);
+}
+.screen.inline-panel.fb-embedded{ inset: var(--fb-content-top, 180px) 0 0 0 !important; }
+.screen.fb-embedded > .career-section-topbar{ display: none !important; }
+
+/* when the nav shows the inner options, hide the duplicate in-content rail */
+#homeScreen.fb-focused ~ .screen.fb-embedded .fc26-tr-tabs-row,
+#homeScreen.fb-focused ~ .screen.fb-embedded .section-tab-rail,
+#homeScreen.fb-focused ~ .screen.fb-embedded .squad-workspace-tabs,
+#homeScreen.fb-focused ~ .screen.fb-embedded .squad-development-tabs{
+  display: none !important;
+}
+
+#homeScreen > .fb-genview{
+  display: none;
+  position: fixed;
+  top: var(--fb-content-top, 180px);
+  left: 0; right: 0; bottom: 0;
+  z-index: 22;
+  flex-direction: column;
+  overflow: hidden;
+  transition: top .3s cubic-bezier(.22,.61,.36,1);
+}
+#homeScreen > .fb-genview.is-open{ display: flex; }
+.fb-genbody{
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: 4px var(--fb-side-pad) 14px;
+  -webkit-overflow-scrolling: touch;
+}
+.fb-pane-title{
+  font-family: var(--f-head, 'Segoe UI', Arial, sans-serif);
+  font-size: 15px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+  color: #f4f8ff; margin: 2px 0 2px; text-shadow: 0 2px 12px rgba(0,0,0,.7);
+}
+.fb-pane-sub{
+  font-size: 8px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: rgba(150,190,250,.7); margin-bottom: 10px;
+}
+.fb-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.fb-row{
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px;
+  border: 1px solid rgba(126,148,196,.16);
+  background: linear-gradient(180deg, rgba(26,32,54,.88), rgba(13,17,30,.92));
+  cursor: pointer;
+}
+.fb-row + .fb-row{ margin-top: 6px; }
+.fb-row.is-active{ border-color: rgba(150,190,255,.55); background: linear-gradient(180deg, rgba(52,66,112,.9), rgba(27,34,58,.95)); }
+.fb-row-main{ flex: 1; min-width: 0; }
+.fb-row-title{ font-size: 10px; font-weight: 800; color: #eef4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-row-sub{ font-size: 7.5px; color: rgba(196,212,238,.55); margin-top: 2px; line-height: 1.4; }
+.fb-row-side{ font-size: 8px; font-weight: 800; letter-spacing: .6px; color: rgba(160,200,255,.8); white-space: nowrap; }
+.fb-stat-tile{
+  padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(126,148,196,.16);
+  background: linear-gradient(180deg, rgba(26,32,54,.88), rgba(13,17,30,.92));
+}
+.fb-stat-lbl{ font-size: 7px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(160,190,235,.6); }
+.fb-stat-val{ font-family: var(--f-head, 'Segoe UI', Arial, sans-serif); font-size: 17px; font-weight: 900; color: #f2f7ff; margin-top: 2px; }
+.fb-kit-wrap{ display: flex; align-items: center; gap: 14px; }
+.fb-kit-wrap .fb-kit-svg{ width: 128px; height: auto; }
+.fb-empty{ font-size: 9px; color: rgba(190,205,230,.5); letter-spacing: 1px; text-transform: uppercase; padding: 14px 2px; }
+
+.fb-swap-in{ animation: fbSwapIn .26s ease both; }
+@keyframes fbSwapIn{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: translateY(0); } }
+
+/* ── Responsive: Android landscape phones ─────────────────── */
+@media (max-height: 420px){
+  :root{ --fb-nav-h: 38px; --fb-card-h: 84px; }
+  .fb-card-title{ font-size: 10.5px; }
+  .fb-card-kicker{ font-size: 6.5px; }
+  .fb-card-glyph{ font-size: 22px; }
+  .fb-dots{ height: 18px; padding-top: 2px; }
+  #homeScreen .fb-focus-sub{ font-size: 10.5px; }
+}
+@media (max-width: 720px){
+  #homeScreen #fbPrimaryNav .fc26-nav-tab{ font-size: 9px; padding: 0 8px !important; letter-spacing: .3px; }
+  #homeScreen .fb-nav-home{ font-size: 10px; padding-right: 8px; }
+}
+@media (max-width: 560px){
+  #homeScreen #fbPrimaryNav .fc26-nav-tab{ font-size: 8px; padding: 0 6px !important; }
+  .fb-card-title{ font-size: 10px; }
+}

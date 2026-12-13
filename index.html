@@ -1,0 +1,2940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, orientation=landscape">
+<title>Footblend 26 — v0.3.4</title>
+
+<!-- DATA & PLAYERS -->
+<script src="fc26-data.js"></script>
+<script src="youthplayers.js"></script>
+<script src="data.js"></script>
+<script src="database.js"></script>
+
+<!-- STYLES -->
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="tm.css?v=218b">
+<link rel="stylesheet" href="th.css?v=1">
+<style id="career-shell-refinement">
+/* The refinement is inline so the original 12-file game remains portable. */
+#homeScreen .fc26-topnav{
+  position:absolute;top:0;left:0;right:0;height:52px!important;
+  padding:0 10px 0 14px!important;background:transparent!important;
+  border:0!important;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:40;
+}
+#homeScreen .fc26-logo-wrap{width:38px!important}
+#homeScreen .fc26-logo-icon{background:transparent;border-color:rgba(238,242,255,.55);box-shadow:0 0 18px rgba(0,0,0,.24)}
+#homeScreen .fc26-nav-tabs{height:52px!important}
+#homeScreen .fc26-nav-tab{
+  height:52px!important;padding:0 10px!important;color:rgba(220,230,244,.42);
+  text-shadow:0 2px 9px rgba(0,0,0,.85)
+}
+#homeScreen .fc26-nav-tab:hover{color:rgba(245,248,255,.86)}
+#homeScreen .fc26-nav-tab.fc26-nav-active{
+  color:#fff!important;text-shadow:0 0 14px rgba(255,255,255,.22),0 2px 9px rgba(0,0,0,.85)
+}
+#homeScreen .fc26-nav-tab.fc26-nav-active::after{
+  bottom:8px;left:10px!important;right:10px!important;height:2px!important;
+  background:#fff;box-shadow:0 0 9px rgba(255,255,255,.55)
+}
+#homeScreen .fc26-nav-sep{background:rgba(255,255,255,.2)}
+#homeScreen .fc26-club-pill{
+  height:52px;border:0;margin-left:2px;padding-right:4px!important;background:transparent
+}
+#homeScreen .fc26-club-pill-name,
+#homeScreen .fc26-club-morale-bar,
+#homeScreen .fc26-shield-icon{filter:drop-shadow(0 2px 7px rgba(0,0,0,.85))}
+#homeScreen .fc26-home-body{transition:opacity .22s ease,transform .28s ease;padding-top:52px}
+#homeScreen.inline-career-mode .fc26-home-body{
+  opacity:0;transform:translateY(12px);pointer-events:none
+}
+.screen.inline-panel{
+  display:flex!important;position:fixed!important;inset:52px 0 0!important;
+  width:auto!important;height:auto!important;min-height:0;opacity:1!important;
+  transform:none!important;pointer-events:all!important;background:transparent!important;z-index:20
+}
+.screen.inline-panel::before{display:none!important}
+.screen.inline-panel>.career-section-topbar{display:none!important}
+.screen.inline-panel .career-card-view{padding:18px 0 14px;justify-content:center}
+.screen.inline-panel .career-card-rail{
+  padding-left:max(18px,calc((100vw - 760px)/2));
+  padding-right:max(18px,calc((100vw - 760px)/2))
+}
+.screen.inline-panel .career-card-action{
+  opacity:.82;background:transparent;border:0;text-transform:uppercase;
+  letter-spacing:1.5px;color:rgba(232,241,248,.62)
+}
+.screen.inline-panel .career-detail-view{padding:12px 12px 8px}
+.screen.inline-panel .career-detail-view>.fc26-tr-topbar,
+.screen.inline-panel .career-detail-view>.fc26-tr-tabs-row{
+  background:transparent!important;border:0!important;backdrop-filter:none;
+  -webkit-backdrop-filter:none;box-shadow:none!important
+}
+.screen.inline-panel .career-detail-view>.fc26-tr-topbar{height:38px;padding-top:0}
+.screen.inline-panel .career-detail-view>.fc26-tr-tabs-row{padding-top:2px;padding-bottom:9px}
+.screen.inline-panel .career-detail-view .tm-body{padding:0}
+.screen.inline-panel .career-detail-view .tm-split{background:transparent}
+.screen.inline-panel .career-detail-view .tm-list-col,
+.screen.inline-panel .career-detail-view .tm-info-col{box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.screen.inline-panel .career-detail-view .fc26-tr-new-strip{background:transparent;border:0}
+.screen.inline-panel .fc26-tr-tabs-row[data-locked="true"] .fc26-tr-tab{display:none}
+.screen.inline-panel .fc26-tr-tabs-row[data-locked="true"] .fc26-tr-tab.is-locked{
+  display:inline-flex;color:#fff;text-shadow:0 0 10px rgba(255,255,255,.3)
+}
+.screen.inline-panel .fc26-tr-tabs-row[data-locked="true"] .fc26-tr-tab.is-locked::after{
+  content:'';position:absolute;left:0;right:0;bottom:-7px;height:2px;
+  background:#fff;box-shadow:0 0 9px rgba(255,255,255,.55)
+}
+.topbar,.fc26-tm-topbar,.fc26-tr-topbar{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  backdrop-filter:none;-webkit-backdrop-filter:none
+}
+@media (max-width:720px){
+  #homeScreen .fc26-nav-tab{padding:0 7px!important;font-size:8px!important}
+  #homeScreen .fc26-club-pill{min-width:82px!important}
+  .screen.inline-panel .career-card-rail{padding-left:14px;padding-right:14px}
+}
+
+/* Squad workspace — reference-matched pitch, bench and player panel. */
+.screen.inline-panel #squadDetailView{
+  padding:0 12px 8px;
+}
+.squad-workspace-tabs,.squad-development-tabs{
+  display:flex;align-items:center;gap:19px;height:32px;flex-shrink:0;
+  padding-left:54px;color:rgba(214,225,239,.38);
+  font-family:var(--f-head);font-size:7px;font-weight:900;
+  text-transform:uppercase;letter-spacing:.5px;
+  text-shadow:0 2px 8px rgba(0,0,0,.9);
+}
+.squad-workspace-tabs span,.squad-development-tabs span{position:relative;white-space:nowrap}
+.squad-workspace-tabs span.is-active,.squad-development-tabs span.is-active{color:#f4f7fb}
+.squad-workspace-tabs span.is-active::after,.squad-development-tabs span.is-active::after{
+  content:'';position:absolute;left:0;right:0;bottom:-9px;height:2px;
+  background:#fff;box-shadow:0 0 8px rgba(255,255,255,.55)
+}
+.screen.inline-panel #squadDetailView .sq-body{
+  width:100%;max-width:780px;height:calc(100% - 32px);max-height:none;
+  padding:0 18px 4px;gap:18px;
+}
+.screen.inline-panel #squadDetailView .sq-left{flex:1;gap:9px}
+.screen.inline-panel #squadDetailView .sq-pitch{
+  background:linear-gradient(180deg,rgba(28,55,65,.16),rgba(8,15,24,.04))!important;
+  border:0;border-radius:0;box-shadow:none;min-height:0;
+}
+.screen.inline-panel #squadDetailView .sq-pitch::before{
+  inset:5px;border:1px solid rgba(216,235,239,.35);border-radius:0;
+}
+.screen.inline-panel #squadDetailView .sq-pitch::after{
+  top:41%;width:48px;height:48px;border-color:rgba(216,235,239,.25)
+}
+.screen.inline-panel #squadDetailView .pitch-row{gap:12px}
+.screen.inline-panel #squadDetailView .ps-rating{
+  width:24px;height:24px;background:rgba(18,31,43,.9);
+  border:1px solid rgba(96,220,151,.55);color:#f5f8fa;
+}
+.screen.inline-panel #squadDetailView .ps-name{font-size:6.5px;text-shadow:0 1px 5px #071018}
+.screen.inline-panel #squadDetailView .ps-pos-lbl{font-size:5.5px;color:rgba(101,224,153,.85)}
+.screen.inline-panel #squadDetailView .sq-subs{
+  max-height:120px;min-height:88px;padding:7px 9px;border:1px solid rgba(111,222,232,.18);
+  border-radius:7px;background:rgba(9,15,27,.78);
+}
+.screen.inline-panel #squadDetailView .subs-label{
+  display:block;font-size:7px;color:rgba(239,246,249,.62);margin-bottom:5px
+}
+.screen.inline-panel #squadDetailView .subs-row{display:block}
+.screen.inline-panel #squadDetailView .bench-grid{gap:11px 13px;flex-wrap:nowrap}
+.screen.inline-panel #squadDetailView .sub-rating{
+  width:22px;height:22px;border-color:rgba(96,220,151,.48)
+}
+.screen.inline-panel #squadDetailView .sub-name{font-size:6px}
+.screen.inline-panel #squadDetailView .sq-right{
+  width:38%;max-width:250px;min-width:185px;margin:0;
+  background:rgba(18,18,31,.75);border:1px solid rgba(190,211,224,.12);
+  border-radius:7px;box-shadow:0 12px 28px rgba(0,0,0,.22)
+}
+.screen.inline-panel #squadDetailView .sqr-card{padding:14px 16px;gap:7px}
+.screen.inline-panel #squadDetailView .sqr-empty{font-size:8px}
+.screen.inline-panel #squadDetailView .sqr-ovr{font-size:21px;color:#67d59a}
+.screen.inline-panel #squadDetailView .sqr-pos{font-size:7px;color:rgba(226,239,246,.58)}
+.screen.inline-panel #squadDetailView .sqr-pname{font-size:11px}
+.screen.inline-panel #squadDetailView .sqr-info-grid{gap:8px;margin:2px 0}
+.screen.inline-panel #squadDetailView .sqr-info-row{background:transparent;padding:2px 0}
+.screen.inline-panel #squadDetailView .sqr-info-lbl{font-size:6px}
+.screen.inline-panel #squadDetailView .sqr-info-val{font-size:8px}
+
+/* Development Plan — UI only, reusing the current squad rendering preview. */
+.squad-development-view{
+  display:none;flex:1;min-height:0;position:relative;flex-direction:column;
+  padding:0 12px 8px;
+}
+.squad-development-view.is-open{display:flex}
+.development-layout{
+  flex:1;min-height:0;display:flex;gap:26px;width:100%;max-width:780px;
+  margin:0 auto;padding:0 18px 4px;
+}
+.development-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.development-pitch{
+  flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around;
+  align-items:center;position:relative;padding:6px 3px;
+  background:linear-gradient(180deg,rgba(28,55,65,.16),rgba(8,15,24,.04));
+}
+.development-pitch::before{
+  content:'';position:absolute;inset:7px;border:1px solid rgba(216,235,239,.32);
+  pointer-events:none;
+}
+.development-pitch .pitch-row{position:relative;z-index:1}
+.development-pitch .ps-rating{width:23px;height:23px;border-color:rgba(96,220,151,.55);background:rgba(18,31,43,.9)}
+.development-pitch .ps-name{font-size:6.5px}
+.development-pitch .ps-pos-lbl{font-size:5.5px;color:rgba(101,224,153,.85)}
+.development-subs{
+  flex:0 0 108px;overflow:hidden;padding:7px 9px;
+  border:1px solid rgba(111,222,232,.18);border-radius:7px;background:rgba(9,15,27,.78)
+}
+.development-subs-label{font-size:7px;color:rgba(239,246,249,.62);margin-bottom:6px}
+.development-subs-row{display:flex;flex-wrap:wrap;gap:9px 12px;overflow:hidden}
+.development-subs-row .sub-slot{flex:0 0 33px}
+.development-subs-row .sub-rating{width:21px;height:21px;border-color:rgba(96,220,151,.48)}
+.development-subs-row .sub-name{font-size:6px}
+.development-forecast{
+  width:36%;min-width:190px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:18px 16px;color:#eaf3f5;text-align:left;
+}
+.development-eyebrow{
+  align-self:stretch;font-size:8px;font-family:var(--f-head);font-weight:900;
+  text-transform:uppercase;letter-spacing:1px;text-align:center
+}
+.development-rule{width:100%;height:1px;background:rgba(218,236,240,.2);margin:8px 0 10px}
+.development-next{align-self:stretch;font-size:7px;color:rgba(221,233,239,.55)}
+.development-next strong{display:block;color:#f0f5f7;font-size:13px;margin-top:2px}
+.development-player{align-self:stretch;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(218,236,240,.18);padding:10px 0}
+.development-player-avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#754e38,#c99569);font-size:7px;font-weight:900}
+.development-player strong{display:block;font-family:var(--f-head);font-size:10px}
+.development-player span{font-size:7px;color:rgba(221,233,239,.55)}
+.development-metrics{display:flex;justify-content:center;gap:34px;margin:16px 0 9px}
+.development-metric{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:7px;color:rgba(225,237,242,.72)}
+.development-metric-ring{width:49px;height:49px;border:2px solid #48df8f;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#48df8f;box-shadow:0 0 14px rgba(72,223,143,.18)}
+.development-metric-ring.sharpness{color:#cbd4dd;border-color:#48df8f}
+.development-bars{display:flex;gap:3px;width:144px;height:4px;margin-bottom:12px}
+.development-bars i{flex:1;background:#32e7e3}.development-bars i:nth-child(2){background:#c42ea6}.development-bars i:nth-child(3){background:#c42ea6}
+.development-intense{font-family:var(--f-head);font-size:10px;letter-spacing:1px;margin-bottom:14px}
+.development-forecast p{font-size:7px;line-height:1.45;color:rgba(222,235,240,.64);max-width:210px;text-align:center;margin:0 0 15px}
+.development-change-btn{
+  border:1px solid rgba(240,248,250,.45);border-radius:16px;padding:6px 18px;
+  background:linear-gradient(90deg,rgba(38,193,207,.85),rgba(114,77,219,.9));
+  color:#fff;font-size:7px;font-weight:900;box-shadow:0 0 14px rgba(91,125,230,.24)
+}
+@media (max-width:680px){
+  .screen.inline-panel #squadDetailView .sq-body,.development-layout{padding-left:6px;padding-right:6px;gap:10px}
+  .screen.inline-panel #squadDetailView .sq-right{min-width:160px}
+  .development-forecast{min-width:165px;padding-left:8px;padding-right:8px}
+  .squad-workspace-tabs,.squad-development-tabs{padding-left:46px;gap:12px}
+}
+
+/* ═══ Android-first squad workspace (matches reference screenshots) ═══ */
+/* — Trapezium pitch: SVG markings + rows inset per line — */
+.sq-pitch,.development-pitch{overflow:hidden;}
+.sq-pitch .pitch-svg,.development-pitch .pitch-svg{
+  position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);
+  pointer-events:none;opacity:.85;
+}
+.sq-pitch .pitch-row,.development-pitch .pitch-row{position:relative;z-index:1;}
+
+/* — EA-style player card: portrait placeholder + OVR badge overlapping + name + pos — */
+.ps-top{display:flex;align-items:flex-end;justify-content:center;position:relative;}
+.ps-avatar,.st-avatar{
+  width:30px;height:38px;border-radius:6px 6px 4px 4px;position:relative;
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 3px 8px rgba(0,0,0,.5);
+}
+.ps-avatar-sm{width:24px;height:30px;border-radius:5px;}
+.ps-ovr{
+  position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);
+  min-width:17px;height:15px;padding:0 3px;border-radius:4px;
+  background:rgba(16,24,36,.95);border:1px solid rgba(126,230,180,.7);
+  color:#fff;font-size:7.5px;font-weight:900;line-height:13px;text-align:center;
+  font-family:var(--f-head);
+}
+.ovr-inj{border-color:rgba(239,68,68,.7);color:#fca5a5;}
+.ovr-rst{border-color:rgba(59,130,246,.7);color:#93c5fd;}
+.tile-dot{
+  position:absolute;right:-2px;top:-2px;width:7px;height:7px;border-radius:50%;
+  border:1.5px solid rgba(10,14,22,.9);
+}
+.st-avatar .ps-ovr{min-width:15px;height:13px;font-size:6.5px;line-height:11px;bottom:-3px;}
+.ps-name{font-size:7px;max-width:52px;margin-top:5px;}
+.ps-pos-lbl{font-size:5.5px;color:rgba(101,224,153,.85);margin-top:1px;}
+.st-top{display:flex;align-items:flex-end;justify-content:center;position:relative;}
+.sub-slot{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+.pitch-slot{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+.sub-slot .ps-name{margin-top:4px;}
+
+/* Selection & drag states apply to the avatar frame */
+.pitch-slot.sel-player .ps-avatar,.sub-slot.sel-player .ps-avatar{
+  box-shadow:0 0 0 2px rgba(96,220,151,.75),0 0 12px rgba(96,220,151,.35);
+  border-color:rgba(147,197,253,.8);
+}
+.pitch-slot.drag-over .ps-avatar,.sub-slot.drag-over .ps-avatar{
+  border-color:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.65);
+}
+.pitch-slot.dragging,.sub-slot.dragging{opacity:.35;}
+
+/* — Info panel header — */
+.sqr-avatar{
+  width:34px;height:42px;border-radius:6px;display:grid;place-items:center;
+  color:rgba(255,255,255,.92);font-size:9px;font-weight:900;
+  border:1px solid rgba(255,255,255,.18);flex-shrink:0;
+}
+.sqr-top{align-items:center;}
+.sqr-stars-row{display:flex;gap:12px;margin:2px 0;}
+.sqr-stars{display:flex;align-items:center;gap:5px;}
+.sqr-star-val{font-size:8px;color:#fbbf24;letter-spacing:1px;}
+.squad-workspace-tabs,.squad-development-tabs{
+  height:30px;gap:16px;padding-left:52px;font-size:7.5px;
+}
+
+/* — Player tiles: avatar + OVR badge + name + position — */
+.pitch-slot{gap:2px;min-width:44px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+.ps-top{display:flex;align-items:center;position:relative;}
+.ps-avatar,.st-avatar{
+  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  color:rgba(255,255,255,.92);font-size:8px;font-weight:900;
+  border:1px solid rgba(255,255,255,.18);position:relative;
+  box-shadow:0 2px 6px rgba(0,0,0,.45);
+}
+.st-avatar{width:24px;height:24px;font-size:7.5px;}
+.tile-dot{
+  position:absolute;right:-1px;bottom:-1px;width:7px;height:7px;border-radius:50%;
+  border:1.5px solid rgba(10,14,22,.9);
+}
+.ps-rating,.sub-rating{
+  background:rgba(18,31,43,.92);border:1px solid rgba(96,220,151,.55);color:#f5f8fa;
+}
+.pitch-slot.sel-player .ps-avatar,.sub-slot.sel-player .st-avatar{
+  box-shadow:0 0 0 2px rgba(96,220,151,.75),0 0 12px rgba(96,220,151,.35);
+}
+.pitch-slot.sel-player .ps-rating,.sub-slot.sel-player .sub-rating{
+  background:linear-gradient(135deg,rgba(59,130,246,.9),rgba(96,165,250,.9));
+  border-color:rgba(147,197,253,.8);
+}
+.pitch-slot.drag-over .ps-rating,.sub-slot.drag-over .sub-rating{
+  border-color:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.65);background:rgba(251,191,36,.16);
+}
+.pitch-slot.dragging,.sub-slot.dragging{opacity:.35;}
+.ps-name{font-size:7px;max-width:52px;}
+.st-top{display:flex;align-items:center;position:relative;}
+.sub-slot{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+
+/* — Info panel header — */
+.sqr-avatar{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  color:rgba(255,255,255,.92);font-size:9px;font-weight:900;
+  border:1px solid rgba(255,255,255,.18);flex-shrink:0;
+}
+.sqr-top{align-items:center;}
+.sqr-stars-row{display:flex;gap:12px;margin:2px 0;}
+.sqr-stars{display:flex;align-items:center;gap:5px;}
+.sqr-star-val{font-size:8px;color:#fbbf24;letter-spacing:1px;}
+
+/* — Development Plan extras — */
+.development-metric-ring{
+  display:grid;place-items:center;font-size:11px;font-weight:900;
+  font-family:var(--f-head);
+}
+.development-apply-btn{
+  margin-top:9px;border:1px solid rgba(72,223,143,.4);border-radius:14px;padding:6px 14px;
+  background:rgba(72,223,143,.1);color:#7ee6b4;font-size:7px;font-weight:900;
+  text-transform:uppercase;letter-spacing:1px;font-family:var(--f-head);
+}
+.development-change-btn,.development-apply-btn{cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.development-subs-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.development-subs-row::-webkit-scrollbar{display:none;}
+.development-subs-row .sub-slot{flex:0 0 38px;}
+
+/* — Android landscape phones are short: compact everything — */
+@media (max-height:420px){
+  .squad-workspace-tabs,.squad-development-tabs{height:24px;padding-left:44px;font-size:7px;gap:13px;}
+  .screen.inline-panel #squadDetailView .sq-body,.development-layout{height:calc(100% - 24px);gap:10px;}
+  .screen.inline-panel #squadDetailView .sq-subs{max-height:104px;min-height:78px;}
+  .screen.inline-panel #squadDetailView .sq-right{width:36%;max-width:230px;min-width:172px;}
+  .screen.inline-panel #squadDetailView .sqr-card{padding:10px 12px;}
+  .development-subs{flex-basis:96px;}
+  .development-metrics{margin:10px 0 6px;gap:26px;}
+  .development-metric-ring{width:42px;height:42px;}
+  .development-forecast p{margin-bottom:10px;}
+}
+
+/* — Portrait / narrow Android: stack panel below the pitch — */
+@media (max-aspect-ratio:4/5){
+  .screen.inline-panel #squadDetailView .sq-body{flex-direction:column;overflow-y:auto;}
+  .screen.inline-panel #squadDetailView .sq-right{width:100%;max-width:none;min-width:0;max-height:44%;}
+  .development-layout{flex-direction:column;overflow-y:auto;}
+  .development-forecast{width:100%;min-width:0;}
+  .sq-pitch{min-height:220px;}
+  .development-pitch{min-height:220px;}
+}
+
+/* ═══ Unified navigation: focused (section) mode ═══
+   Inside a section the bar shows: Section | Sub-tab. All other
+   global tabs are hidden by the JS; these styles shape the chips. */
+#homeScreen .fc26-nav-tabs.nav-focused{gap:10px;}
+#homeScreen .fc26-nav-tabs.nav-focused .fc26-nav-tab{position:relative;}
+#homeScreen .fc26-nav-tabs.nav-focused #hNav-focus{color:#fff!important;}
+#homeScreen .fc26-nav-tabs.nav-focused #hNav-focus::after{
+  content:'';position:absolute;left:10px;right:10px;bottom:8px;height:2px;
+  background:#fff;box-shadow:0 0 9px rgba(255,255,255,.55);
+}
+#homeScreen .fc26-nav-tabs.nav-focused #hNav-sub{color:rgba(220,230,244,.75);}
+#homeScreen .fc26-nav-tabs.nav-focused #hNav-sub::before{
+  content:'';position:absolute;left:-6px;top:50%;transform:translateY(-50%);
+  width:1px;height:14px;background:rgba(255,255,255,.22);
+}
+
+/* ═══ Section sub-tab rails (Android-friendly, horizontally scrollable) ═══ */
+.section-tab-rail{
+  display:flex;align-items:center;gap:18px;height:30px;flex-shrink:0;
+  padding:0 16px;overflow-x:auto;scrollbar-width:none;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  font-family:var(--f-head);font-size:7.5px;font-weight:900;
+  text-transform:uppercase;letter-spacing:1px;
+  color:rgba(214,225,239,.4);text-shadow:0 2px 8px rgba(0,0,0,.9);
+}
+.section-tab-rail::-webkit-scrollbar{display:none;}
+.section-tab-rail span{position:relative;white-space:nowrap;cursor:pointer;padding:4px 0;}
+.section-tab-rail span.is-active{color:#f4f7fb;}
+.section-tab-rail span.is-active::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:#fff;box-shadow:0 0 8px rgba(255,255,255,.55);
+}
+
+/* ═══ Squad Hub (ref: squad_squadhub.jpg) ═══ */
+.squad-hub-view{display:none;flex:1;min-height:0;flex-direction:column;padding:2px 14px 8px}
+.squad-hub-view.is-open{display:flex}
+.sh-layout{display:flex;gap:14px;width:100%;max-width:1020px;margin:0 auto;flex:1;min-height:0}
+.sh-list-panel{flex:1.35;min-width:0;display:flex;flex-direction:column;background:rgba(16,20,35,.84);border:1px solid rgba(190,211,224,.12);border-radius:6px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.sh-table-head{display:flex;align-items:center;height:26px;flex-shrink:0;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.08);color:rgba(214,225,239,.55);font-family:var(--f-head);font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+.sh-table-body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+.sh-row{display:flex;align-items:center;min-height:30px;padding:0 10px;cursor:pointer;border:1.5px solid transparent;border-bottom:1px solid rgba(255,255,255,.05);-webkit-tap-highlight-color:transparent}
+.sh-row.is-sel{border-color:rgba(88,214,230,.9);background:rgba(88,214,230,.06)}
+.sh-col-pos,.sh-cell-pos{width:34px;flex-shrink:0}
+.sh-cell-pos{font-size:7.5px;font-weight:700;color:rgba(226,239,246,.75)}
+.sh-col-name,.sh-cell-name{flex:1;min-width:0}
+.sh-cell-name{font-size:9px;font-weight:700;color:#eef2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
+.sh-cell-av{width:21px;height:21px;border-radius:50%;margin-right:7px;flex-shrink:0;display:grid;place-items:center;font-size:6.5px;font-weight:900;color:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.16)}
+.sh-col-age,.sh-cell-age{width:26px;flex-shrink:0;text-align:center}
+.sh-cell-age{font-size:8.5px;color:rgba(226,239,246,.85)}
+.sh-col-val,.sh-cell-val{width:52px;flex-shrink:0;text-align:right;padding-right:10px}
+.sh-cell-val{font-size:8.5px;color:rgba(226,239,246,.85)}
+.sh-col-wage,.sh-cell-wage{width:54px;flex-shrink:0;text-align:center}
+.sh-cell-wage{font-size:8.5px;font-weight:700;color:#eef2ff;background:rgba(120,200,215,.1);align-self:stretch;display:flex;align-items:center;justify-content:center}
+.sh-col-con,.sh-cell-con{width:54px;flex-shrink:0;text-align:right}
+.sh-cell-con{font-size:8.5px;color:rgba(226,239,246,.85)}
+.sh-col{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sh-info-panel{flex:1;min-width:0;display:flex;background:rgba(16,20,35,.86);border:1px solid rgba(190,211,224,.12);border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.28);overflow:hidden}
+.sh-empty{flex:1;display:flex;align-items:center;justify-content:center;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(214,225,239,.35)}
+.sh-info-card{flex:1;min-width:0;display:none;overflow-y:auto;padding:12px 14px;scrollbar-width:thin}
+.sh-head-top{display:flex;align-items:center;gap:7px}
+.sh-ovr{font-family:var(--f-head);font-size:20px;font-weight:900;color:#5ad6e6}
+.sh-sep{color:rgba(214,225,239,.3);font-size:13px}
+.sh-pos{font-size:9px;font-weight:700;color:rgba(226,239,246,.75);letter-spacing:1px;text-transform:uppercase}
+.sh-firstname{font-size:7.5px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(214,225,239,.55);margin-top:3px}
+.sh-lastname{font-family:var(--f-head);font-size:15px;font-weight:900;color:#fff;letter-spacing:.6px;line-height:1.15}
+.sh-quick{display:flex;gap:16px;margin-top:9px}
+.sh-quick-item{display:flex;flex-direction:column;gap:2px}
+.sh-qlbl{font-size:6.5px;letter-spacing:.8px;text-transform:uppercase;color:rgba(214,225,239,.45);white-space:nowrap}
+.sh-qval{font-size:8.5px;font-weight:700;color:#eef2ff;white-space:nowrap}
+.sh-tabpane{display:none;margin-top:10px}
+.sh-tabpane.is-open{display:block}
+.sh-section-lbl{font-size:8.5px;font-weight:700;color:#eef2ff;margin:2px 0 5px}
+.sh-rowline{display:flex;justify-content:space-between;align-items:center;min-height:21px}
+.sh-rowlbl{font-size:8.5px;color:rgba(214,225,239,.62)}
+.sh-rowval{font-size:8.5px;font-weight:700;color:#eef2ff}
+.sh-subhead{margin:10px 0 3px;font-size:8.5px;font-weight:700;color:#eef2ff}
+.sh-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sh-stat-tile{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:6px;padding:7px 8px;display:flex;flex-direction:column;gap:3px}
+.sh-stat-lbl{font-size:6.5px;letter-spacing:.8px;text-transform:uppercase;color:rgba(214,225,239,.45)}
+.sh-stat-val{font-family:var(--f-head);font-size:13px;font-weight:900;color:#eef2ff}
+.sh-attr-row{display:flex;align-items:center;gap:8px;min-height:21px}
+.sh-attr-lbl{width:28px;font-size:7.5px;font-weight:700;color:rgba(214,225,239,.6);text-transform:uppercase}
+.sh-attr-track{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.sh-attr-fill{height:100%;border-radius:2px}
+.sh-attr-val{width:22px;text-align:right;font-size:8.5px;font-weight:900;color:#eef2ff}
+.sh-form-dots{display:flex;gap:5px}
+.sh-fdot{width:13px;height:13px;border-radius:50%;display:grid;place-items:center;font-size:6.5px;font-weight:900;color:#08101c}
+.sh-fdot.W{background:#34d399}.sh-fdot.D{background:#eab308}.sh-fdot.L{background:#f87171}
+.sh-portrait-panel{flex:.72;min-width:0;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border:1px solid rgba(190,211,224,.1);border-radius:6px;background:linear-gradient(180deg,rgba(34,44,66,.4),rgba(10,14,24,.55));box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.sh-portrait-svg{width:80%;max-width:160px;height:auto;opacity:.95;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45))}
+.sh-nav-tab.is-on{color:#fff!important}
+
+/* ═══ Academy — Youth Team management (ref: academy.jpg, Academy_Devlopmentplans.jpg, academy_youthscout.jpg) ═══ */
+.academy-subtabs{
+  display:none;align-items:center;gap:18px;height:30px;flex-shrink:0;
+  padding:0 16px;overflow-x:auto;scrollbar-width:none;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  font-family:var(--f-head);font-size:7.5px;font-weight:900;
+  text-transform:uppercase;letter-spacing:1px;
+  color:rgba(214,225,239,.4);text-shadow:0 2px 8px rgba(0,0,0,.9);
+}
+.academy-subtabs::-webkit-scrollbar{display:none}
+.academy-subtabs span{position:relative;white-space:nowrap;cursor:pointer;padding:4px 0}
+.academy-subtabs span.is-active{color:#f4f7fb}
+.academy-subtabs span.is-active::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.55)}
+
+.academy-view{display:none;flex:1;min-height:0;flex-direction:column;padding:6px 14px 8px}
+.academy-view.is-open{display:flex}
+.ac-panel{box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.ac-empty{width:100%;padding:14px;font-size:8px;letter-spacing:1.2px;text-transform:uppercase;color:rgba(214,225,239,.35);text-align:center}
+
+/* — Hub cards (ref: academy.jpg) — */
+.academy-card-rail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;flex:1;min-height:0;align-items:stretch;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+.academy-card-rail::-webkit-scrollbar{display:none}
+.ac-card{flex:0 0 250px;width:250px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(13,58,62,.55),rgba(14,17,31,.94) 30%);border:1px solid rgba(123,214,221,.14);border-radius:6px;padding:12px 12px 10px;cursor:pointer;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.ac-card h2{font-family:var(--f-head);font-size:12.5px;font-weight:900;color:#f2f7f7;margin:0 0 2px;text-align:center}
+.ac-card-kicker{font-size:7px;font-weight:800;color:#4ad5db;margin:0 0 8px;text-align:center}
+.ac-tour-stage{font-size:8px;color:rgba(226,239,246,.85);text-align:center;margin:6px 0 8px}
+.ac-tour-teams{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}
+.ac-tour-team{display:flex;flex-direction:column;align-items:center;gap:5px;font-family:var(--f-head);font-size:9px;font-weight:900;color:#eef2ff}
+.ac-tour-badge{width:44px;height:44px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;font-size:20px}
+.ac-tour-vs{font-family:var(--f-head);font-size:13px;font-weight:900;color:rgba(226,239,246,.55)}
+.ac-hub-players{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;overflow:hidden}
+.ac-hub-player{display:flex;align-items:center;gap:8px;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.05)}
+.ac-hub-av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:6.5px;font-weight:900;color:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.16);flex-shrink:0}
+.ac-hub-pinfo{flex:1;min-width:0}
+.ac-hub-pname{font-size:8.5px;font-weight:700;color:#eef2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-hub-pmeta{font-size:7px;color:rgba(214,225,239,.55)}
+.ac-hub-ovr{width:22px;height:22px;border-radius:50%;background:rgba(18,31,43,.92);border:1px solid rgba(126,230,180,.7);color:#f5f8fa;font-size:8px;font-weight:900;display:grid;place-items:center;flex-shrink:0}
+.ac-hub-empty{flex:1;display:grid;place-items:center;font-size:8px;color:rgba(214,225,239,.4);text-align:center;line-height:1.5}
+.ac-hub-scout{flex:1;display:flex;flex-direction:column;gap:5px;padding:0 4px}
+.ac-hub-sname{font-size:9.5px;font-weight:700;color:#eef2ff;text-align:center;margin-bottom:2px}
+.ac-hub-srow{display:grid;grid-template-columns:0 1fr 1fr;gap:8px;font-size:6.8px;color:rgba(214,225,239,.6);align-items:center;text-align:center}
+.ac-hub-srow span:first-child{display:none}
+.ac-na{font-family:var(--f-head);font-size:13px;color:rgba(226,239,246,.8);letter-spacing:1px}
+.ac-sub{font-size:6.5px;color:rgba(214,225,239,.45)}
+.ac-found-num{width:26px;height:26px;margin:0 auto;border-radius:50%;border:1px solid rgba(126,230,180,.6);display:grid;place-items:center;font-size:10px;font-weight:900;color:#eef2ff}
+.ac-hub-devgrid{flex:1;display:flex;gap:8px;margin-bottom:6px}
+.ac-hub-devtile{flex:1;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:6.5px;color:rgba(214,225,239,.5);text-transform:uppercase;letter-spacing:.5px}
+.ac-hub-devnum{font-family:var(--f-head);font-size:16px;font-weight:900;color:#eef2ff}
+.ac-hub-plans{font-size:7.5px;text-align:center;color:rgba(214,225,239,.7)}
+.ac-enter-btn{align-self:center;margin-top:6px;border:1px solid rgba(211,235,241,.38);border-radius:16px;padding:6px 20px;background:linear-gradient(90deg,rgba(28,178,198,.8),rgba(121,86,216,.85));color:#fff;font-family:var(--f-head);font-size:8px;font-weight:900;letter-spacing:1px;box-shadow:0 0 14px rgba(91,125,230,.24);cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* — Youth Squad table reuses .sh-* styles; youth tweaks: — */
+.ac-sq-layout,.ac-dv-layout{display:flex;gap:12px;width:100%;max-width:1020px;margin:0 auto;flex:1;min-height:0}
+.ac-sq-layout .sh-info-panel{flex:1}
+.ac-cell-ovr{width:36px;flex-shrink:0;text-align:right;padding-right:10px;font-family:var(--f-head);font-size:9px;font-weight:900;color:#5ad6e6}
+.ac-cell-pot{width:54px;flex-shrink:0;text-align:right;font-size:8.5px;color:rgba(226,239,246,.7)}
+.ac-plan-btns{display:flex;gap:5px;margin:4px 0 7px}
+.ac-plan-btns button{flex:1;padding:6px 2px;border-radius:5px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:rgba(214,225,239,.6);font-family:var(--f-head);font-size:7px;font-weight:900;text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ac-xp-track{height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.ac-xp-fill{height:100%;background:#5ad6e6;border-radius:2px;transition:width .3s}
+.ac-xp-meta{display:flex;justify-content:space-between;font-size:6.8px;color:rgba(214,225,239,.55);margin-top:3px}
+.ac-attrs{display:flex;flex-direction:column;gap:0}
+.ac-attr-row{display:flex;align-items:center;gap:8px;min-height:21px}
+.ac-attr-lbl{width:52px;font-size:7.5px;font-weight:700;color:rgba(214,225,239,.6);text-transform:uppercase}
+.ac-attr-track{flex:1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.ac-attr-fill{height:100%;border-radius:2px}
+.ac-attr-val{width:22px;text-align:right;font-size:8.5px;font-weight:900;color:#eef2ff}
+.ac-sq-potline{margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.07);font-size:7.5px;color:rgba(214,225,239,.55)}
+
+/* — Development Plans (ref: devplans.jpg) — */
+.ac-dv-list{flex:.9;min-width:150px}
+.ac-dv-row{display:flex;align-items:center;min-height:34px;padding:0 10px;cursor:pointer;border:1.5px solid transparent;border-bottom:1px solid rgba(255,255,255,.05);-webkit-tap-highlight-color:transparent}
+.ac-dv-row.is-sel{border-color:rgba(88,214,230,.9);background:rgba(88,214,230,.06)}
+.ac-dv-row .ac-cell-pos{width:34px;font-size:7.5px;font-weight:700;color:rgba(226,239,246,.75)}
+.ac-cell-av{width:22px;height:22px;border-radius:50%;margin-right:8px;flex-shrink:0;display:grid;place-items:center;font-size:6.5px;font-weight:900;color:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.16)}
+.ac-dv-pinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ac-dv-pname{font-size:9px;font-weight:700;color:#eef2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-dv-plan{font-size:7px;font-weight:700}
+.ac-dv-main{flex:1.6;min-width:0;overflow-y:auto;background:rgba(16,20,35,.84);border:1px solid rgba(190,211,224,.12);border-radius:6px;padding:12px 14px;scrollbar-width:thin}
+.ac-dv-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.ac-dv-planname{font-family:var(--f-head);font-size:14px;font-weight:900;flex:0 0 auto}
+.ac-dv-stats{display:flex;flex-direction:column;gap:3px}
+.ac-dv-stat{display:flex;gap:6px;font-size:7.5px}
+.ac-dv-lbl{color:rgba(214,225,239,.5)}
+.ac-dv-level{flex:1;min-width:170px}
+.ac-dv-lvl-row{display:flex;align-items:baseline;gap:6px;font-size:8px;color:#eef2ff}
+.ac-dv-ovr{margin-left:auto;font-family:var(--f-head);font-size:15px;font-weight:900;color:#eef2ff}
+.ac-dv-xpbar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-top:4px}
+.ac-dv-xpfill{height:100%;background:#5ad6e6;border-radius:2px}
+.ac-dv-pot{display:flex;flex-direction:column;gap:2px;min-width:70px}
+.ac-dv-potval{font-family:var(--f-head);font-size:16px;font-weight:900;color:#5ad6e6}
+.ac-dv-attrs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ac-dv-attrs::-webkit-scrollbar{display:none}
+.ac-attr-col{flex:0 0 96px;display:flex;flex-direction:column}
+.ac-attr-cat{font-size:7px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:rgba(226,239,246,.75);text-align:center}
+.ac-attr-big{font-size:19px;font-weight:900;text-align:center;margin:1px 0 5px}
+.ac-sub-row{display:flex;justify-content:space-between;min-height:15px;font-size:7px}
+.ac-sub-lbl{color:rgba(214,225,239,.6);padding-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-sub-val{font-weight:700;color:#fbbf24;white-space:nowrap}
+.ac-up{color:#3ddc84;font-size:6px}
+.ac-dv-foot{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.ac-dv-sm{font-size:7.5px;color:rgba(214,225,239,.6)}
+.ac-dv-cycle{margin-left:auto;border:1px solid rgba(240,248,250,.45);border-radius:14px;padding:6px 14px;background:linear-gradient(90deg,rgba(38,193,207,.85),rgba(114,77,219,.9));color:#fff;font-family:var(--f-head);font-size:7px;font-weight:900;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ac-dv-weeks{font-size:7px;color:rgba(214,225,239,.5)}
+
+/* — Youth Staff / Hire Scout (ref: academy_youthscout.jpg) — */
+.ac-st-scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;width:100%;max-width:780px;margin:0 auto;scrollbar-width:thin}
+.ac-st-hire{background:rgba(16,20,35,.84);border:1px solid rgba(190,211,224,.12);border-radius:6px;overflow:hidden;flex-shrink:0}
+.ac-st-head{display:flex;align-items:center;gap:14px;padding:11px 14px;background:linear-gradient(90deg,rgba(16,86,66,.85),rgba(20,96,74,.45) 60%,rgba(16,20,35,.2));border-bottom:1px solid rgba(255,255,255,.08)}
+.ac-st-title{font-family:var(--f-head);font-size:12px;font-weight:900;color:#eef2ff;line-height:1.2;flex-shrink:0}
+.ac-st-note{flex:1;font-size:6.8px;line-height:1.45;color:rgba(226,239,246,.72);min-width:80px}
+.ac-st-budget{display:flex;flex-direction:column;gap:1px;flex-shrink:0;text-align:right}
+.ac-st-bl{font-size:7px;font-weight:800;color:#4ade80}
+.ac-st-bv{font-family:var(--f-head);font-size:11px;font-weight:900;color:#eef2ff}
+.ac-st-cols{display:flex;padding:7px 14px 5px;font-family:var(--f-head);font-size:7.5px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:rgba(214,225,239,.55);border-bottom:1px solid rgba(255,255,255,.06)}
+.ac-st-cols span:nth-child(1){flex:1.2}.ac-st-cols span:nth-child(2){flex:1;text-align:center}.ac-st-cols span:nth-child(3){flex:1;text-align:center}.ac-st-cols span:nth-child(4){flex:1;text-align:right}
+.ac-st-row{display:flex;align-items:center;min-height:34px;padding:0 14px;cursor:pointer;border:1.5px solid transparent;border-bottom:1px solid rgba(255,255,255,.05);-webkit-tap-highlight-color:transparent}
+.ac-st-row.is-sel{border-color:rgba(88,214,230,.9);background:rgba(88,214,230,.06)}
+.ac-st-row:nth-child(even){background:rgba(88,214,230,.03)}
+.ac-st-row.is-sel:nth-child(even){background:rgba(88,214,230,.06)}
+.ac-st-name{flex:1.2;min-width:0;display:flex;flex-direction:column}
+.ac-st-first{font-size:6.8px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(214,225,239,.5)}
+.ac-st-last{font-family:var(--f-head);font-size:9.5px;font-weight:900;color:#eef2ff;letter-spacing:.5px}
+.ac-st-exp,.ac-st-jud{flex:1;text-align:center;font-size:9px;color:#fbbf24;letter-spacing:2px}
+.ac-st-cost{flex:1;text-align:right;font-size:9px;font-weight:700;color:#eef2ff}
+.ac-st-hirebtn{width:100%;padding:9px;border:0;border-top:1px solid rgba(255,255,255,.08);background:linear-gradient(90deg,rgba(28,178,198,.75),rgba(121,86,216,.8));color:#fff;font-family:var(--f-head);font-size:8.5px;font-weight:900;letter-spacing:1.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ac-st-section{flex-shrink:0}
+.ac-st-sectitle{font-family:var(--f-head);font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:rgba(214,225,239,.7);margin:2px 0 5px}
+.ac-staff-card{background:rgba(16,20,35,.84);border:1px solid rgba(190,211,224,.12);border-radius:6px;padding:9px 12px;margin-bottom:6px}
+.ac-staff-card.is-sel{border-color:rgba(88,214,230,.7)}
+.ac-staff-top{display:flex;align-items:center;gap:10px}
+.ac-staff-name{font-family:var(--f-head);font-size:9.5px;font-weight:900;color:#eef2ff}
+.ac-staff-stars{font-size:8px;color:#fbbf24;letter-spacing:1px}
+.ac-staff-release{margin-left:auto;border:1px solid rgba(239,68,68,.35);border-radius:12px;padding:3px 10px;background:rgba(239,68,68,.08);color:#f87171;font-size:6.5px;font-weight:900;text-transform:uppercase;cursor:pointer}
+.ac-staff-controls{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+.ac-staff-lbl{display:flex;flex-direction:column;gap:2px;font-size:6.3px;text-transform:uppercase;letter-spacing:.6px;color:rgba(214,225,239,.5)}
+.ac-staff-sel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:5px;color:#eef2ff;font-size:8px;padding:4px 6px;outline:none;max-width:120px}
+.ac-staff-sel option{background:#12141f;color:#eef2ff}
+.ac-staff-start{margin-left:auto;border:1px solid rgba(72,223,143,.4);border-radius:12px;padding:5px 12px;background:rgba(72,223,143,.1);color:#7ee6b4;font-size:7px;font-weight:900;text-transform:uppercase;cursor:pointer}
+.ac-staff-prog{margin-top:7px;font-size:7px;color:rgba(214,225,239,.6)}
+.ac-hist-row{display:flex;align-items:center;gap:10px;min-height:26px;padding:2px 12px;background:rgba(16,20,35,.6);border:1px solid rgba(190,211,224,.08);border-radius:5px;margin-bottom:4px}
+.ac-hist-name{font-size:8.5px;font-weight:700;color:#eef2ff;min-width:110px}
+.ac-hist-meta{flex:1;font-size:7.5px;color:#5ad6e6}
+.ac-hist-by{font-size:6.8px;color:rgba(214,225,239,.45)}
+
+/* ── Youth Squad redesign (reference: Pos · Name · Age · OVR · Potential · Plan) ── */
+.yth-layout{
+  display:flex;flex:1;min-height:0;gap:22px;width:100%;max-width:1160px;
+  margin:0 auto;padding:6px 2px 2px;
+}
+.yth-list-panel{
+  flex:0 0 53%;min-width:0;display:flex;flex-direction:column;min-height:0;
+}
+.yth-head,.yth-row{
+  display:grid;
+  grid-template-columns:46px minmax(120px,1fr) 42px 54px 72px 78px;
+  align-items:center;column-gap:8px;
+}
+.yth-head{
+  height:30px;padding:0 14px;flex-shrink:0;
+  font-family:var(--f-head);font-size:10px;font-weight:700;
+  color:rgba(214,225,239,.72);letter-spacing:.2px;
+}
+.yth-h-pos{color:#f08a7a;display:flex;align-items:center;gap:4px}
+.yth-h-pos::after{content:'▲';font-size:6px;color:#f08a7a}
+.yth-h-age,.yth-h-ovr,.yth-h-pot{text-align:center}
+.yth-h-plan{text-align:center}
+.yth-list{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;padding:0 2px 8px;
+}
+.yth-list::-webkit-scrollbar{width:3px}
+.yth-list::-webkit-scrollbar-thumb{background:rgba(160,190,240,.24);border-radius:3px}
+.yth-row{
+  min-height:52px;padding:0 12px;cursor:pointer;border-radius:6px;
+  border:1px solid transparent;border-bottom-color:rgba(214,225,239,.16);
+  transition:background .14s,border-color .14s,box-shadow .14s;
+  -webkit-tap-highlight-color:transparent;
+}
+.yth-row:last-child{border-bottom-color:transparent}
+.yth-row:hover{background:rgba(255,255,255,.045)}
+.yth-row.is-sel{
+  border-color:rgba(176,202,255,.75);
+  background:linear-gradient(90deg,rgba(58,100,184,.92),rgba(92,84,190,.92) 58%,rgba(122,104,212,.9));
+  box-shadow:0 4px 16px rgba(36,60,140,.34);
+}
+.yth-cell-pos{
+  font-family:var(--f-head);font-size:11px;font-weight:900;color:#eef2ff;letter-spacing:.6px;
+}
+.yth-cell-name{display:flex;align-items:center;gap:12px;min-width:0}
+.yth-av{
+  width:38px;height:38px;border-radius:50%;flex-shrink:0;
+  display:grid;place-items:center;font-family:var(--f-head);
+  font-size:10px;font-weight:900;color:rgba(255,255,255,.94);
+  border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 0 14px rgba(0,0,0,.24);
+}
+.yth-cell-name .yth-name{
+  font-family:var(--f-head);font-size:12px;font-weight:700;
+  color:#f3f7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.yth-row.is-sel .yth-cell-name .yth-name{font-weight:900}
+.yth-cell-age,.yth-cell-ovr,.yth-cell-pot{text-align:center;font-size:12px}
+.yth-cell-age{font-weight:700;color:rgba(232,240,252,.9)}
+.yth-cell-ovr{font-family:var(--f-head);font-weight:900;color:#eef2ff}
+.yth-cell-pot{font-weight:700;color:rgba(232,240,252,.9)}
+.yth-cell-plan{
+  text-align:center;font-size:10px;font-weight:800;color:#eef2ff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.yth-detail{
+  flex:1;min-width:0;display:flex;flex-direction:column;position:relative;
+  min-height:0;border-radius:8px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(38,50,82,.15),rgba(10,13,24,.34));
+}
+.yth-portrait{
+  flex:1;min-height:120px;
+  background:
+    radial-gradient(80% 75% at 58% 40%,rgba(128,150,205,.13),transparent 68%),
+    linear-gradient(180deg,rgba(36,46,78,.16),rgba(12,16,28,.02));
+}
+.yth-empty{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  font-family:var(--f-head);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;
+  color:rgba(214,225,239,.38);
+}
+.yth-info{
+  flex-shrink:0;display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-areas:
+    "ovr name"
+    "meta meta"
+    "attrs attrs"
+    "foot foot";
+  gap:8px 16px;
+  padding:14px 18px 12px;
+  background:linear-gradient(95deg,rgba(13,17,30,.94),rgba(22,27,46,.82));
+  border-top:1px solid rgba(214,225,239,.13);
+}
+.yth-ovr-col{grid-area:ovr;display:flex;align-items:center}
+.yth-ovr{
+  font-family:var(--f-head);font-size:42px;font-weight:900;line-height:.9;
+  color:#f5f7ff;letter-spacing:-1px;text-shadow:0 2px 14px rgba(0,0,0,.5);
+}
+.yth-name-col{grid-area:name;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.yth-pos{
+  font-family:var(--f-head);font-size:10px;font-weight:900;letter-spacing:1px;
+  color:rgba(226,237,251,.78);
+}
+.yth-name-line{display:flex;align-items:center;gap:8px;min-width:0}
+.yth-flag{font-size:16px;line-height:1;flex-shrink:0}
+.yth-name{
+  font-family:var(--f-head);font-size:22px;font-weight:900;line-height:1.06;
+  color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-transform:uppercase;letter-spacing:.3px;
+}
+.yth-potline{
+  display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;
+  color:rgba(230,239,252,.78);letter-spacing:.4px;
+}
+.yth-pot-arrow{color:#8ee9f0;font-size:14px;font-weight:900}
+.yth-meta{
+  grid-area:meta;display:grid;grid-template-columns:72px minmax(0,1.3fr) minmax(0,1fr);
+  gap:12px;border-top:1px solid rgba(214,225,239,.13);padding-top:8px;
+}
+.yth-meta-item{display:flex;flex-direction:column;gap:3px;min-width:0}
+.yth-meta-lbl{font-size:10px;font-weight:600;color:rgba(214,225,239,.55);white-space:nowrap}
+.yth-meta-val{
+  font-family:var(--f-head);font-size:12px;font-weight:900;color:#eef2ff;
+  text-transform:uppercase;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.yth-attrs{
+  grid-area:attrs;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
+  border-top:1px solid rgba(214,225,239,.13);padding-top:8px;
+}
+.yth-attr{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.yth-attr-lbl{font-size:8px;font-weight:800;letter-spacing:.8px;color:rgba(214,225,239,.5);text-transform:uppercase}
+.yth-attr-val{font-family:var(--f-head);font-size:16px;font-weight:900;color:#f4f8ff;line-height:1}
+.yth-foot{
+  grid-area:foot;display:flex;align-items:center;gap:10px;
+  border-top:1px solid rgba(214,225,239,.1);padding-top:7px;
+}
+.yth-foot-lbl{font-size:8px;color:rgba(214,225,239,.45);white-space:nowrap}
+.yth-foot-val{font-size:8px;font-weight:800;color:#8ee9f0;white-space:nowrap}
+.yth-plan-btn{
+  margin-left:auto;border:1px solid rgba(176,202,255,.35);border-radius:12px;
+  padding:5px 12px;background:rgba(92,110,190,.22);color:#e7eeff;
+  font-family:var(--f-head);font-size:7.5px;font-weight:900;letter-spacing:.5px;
+  text-transform:uppercase;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+@media (max-width:820px){
+  .yth-layout{gap:12px}
+  .yth-head,.yth-row{grid-template-columns:40px minmax(100px,1fr) 34px 44px 62px 66px;column-gap:5px}
+  .yth-av{width:32px;height:32px;font-size:8px}
+  .yth-name{font-size:18px}
+  .yth-ovr{font-size:34px}
+  .yth-info{padding:11px 12px 10px}
+}
+@media (max-width:660px){
+  .yth-list-panel{flex:0 0 55%}
+  .yth-head,.yth-row{grid-template-columns:32px minmax(84px,1fr) 30px 40px 54px}
+  .yth-h-plan,.yth-cell-plan{display:none}
+  .yth-meta{grid-template-columns:60px 1fr}
+  .yth-meta-item:last-child{display:none}
+}
+
+@media (max-height:420px){
+  .academy-card-rail{gap:10px}
+  .ac-card{flex-basis:225px;width:225px;padding:10px 10px 8px}
+  .academy-view{padding:4px 12px 6px}
+  .ac-st-row,.ac-dv-row{min-height:29px}
+  .ac-staff-controls{gap:6px}
+}
+@media (max-width:680px){
+  .ac-sq-layout,.ac-dv-layout{gap:8px}
+  .ac-dv-list{min-width:118px}
+  .ac-attr-col{flex-basis:88px}
+  .ac-st-head{flex-wrap:wrap;gap:8px}
+  .ac-st-note{min-width:100px}
+}
+
+@media (max-height:420px){
+  .squad-hub-view{padding:0 12px 6px}
+  .sh-row{min-height:26px}.sh-table-head{height:22px}
+  .sh-info-card{padding:9px 11px}.sh-ovr{font-size:17px}.sh-lastname{font-size:13px}
+}
+@media (max-width:760px){
+  .sh-layout{gap:9px}
+  .sh-portrait-panel{flex:.45;min-width:54px}
+  .sh-col-val,.sh-cell-val{width:44px;padding-right:6px}
+  .sh-col-wage,.sh-cell-wage{width:46px}
+  .sh-col-con,.sh-cell-con{width:46px}
+  .sh-quick{gap:10px}
+}
+@media (max-width:560px){ .sh-portrait-panel{display:none} }
+
+/* ═══════════════════ OFFICE ═══════════════════ */
+.office-view{display:none;padding:6px 14px 8px;height:calc(100% - 96px);overflow:hidden}
+.office-view.is-open{display:block}
+
+/* Hub card rail (office1/office2) */
+.of-card-rail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;flex:1;min-height:0;align-items:stretch;padding:4px max(18px,calc((100vw - 760px)/2)) 8px;scroll-padding-left:max(18px,calc((100vw - 760px)/2));scroll-snap-type:x mandatory;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.of-card-rail::-webkit-scrollbar{display:none}
+#officeHubView{padding:0}
+#officeHubView.is-open{display:flex;flex-direction:column;justify-content:center}
+.of-card{flex:0 0 250px;width:250px;min-height:0;height:100%;scroll-snap-align:start;background:linear-gradient(180deg,rgba(13,58,62,.55),rgba(14,17,31,.94) 30%);border:1px solid rgba(123,214,221,.14);border-radius:6px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:5px;cursor:pointer;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.3);transition:border-color .15s}
+.of-card h2{font-size:12.5px;font-weight:800;color:#eef2ff;letter-spacing:.2px;margin:0}
+.of-card.is-selected{border-color:#54e0e8;box-shadow:0 0 0 1px rgba(84,224,232,.55),0 0 16px rgba(84,224,232,.22)}
+.of-hub-empty{font-size:8px;color:rgba(214,225,239,.4);font-style:italic;padding:4px 0}
+.of-next-line{display:block;font-size:11px;font-weight:800;color:#eef2ff}
+.of-next-date{display:block;font-size:7.8px;color:#5ad6e6;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-top:2px}
+.of-mini-head{display:grid;grid-template-columns:20px 1fr 24px;font-size:6.4px;text-transform:uppercase;letter-spacing:.8px;color:rgba(214,225,239,.45);padding:0 6px 3px}
+.of-mini-row{display:grid;grid-template-columns:20px 1fr 24px;align-items:center;font-size:8px;color:rgba(214,225,239,.85);background:rgba(255,255,255,.04);border-radius:4px;padding:3px 6px;margin-bottom:2px}
+.of-mini-row.me{color:#7ee6b4;font-weight:800;background:rgba(72,223,143,.1)}
+.of-mini-club{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-career-big{display:block;font-size:15px;font-weight:900;color:#f2c76a}
+.of-career-sub{display:block;font-size:7.8px;color:rgba(214,225,239,.6);margin-top:2px;line-height:1.4}
+/* touch-scroll fix: every tab/card rail must be finger-scrollable (was frozen on Android) */
+.section-tab-rail,.academy-subtabs,.academy-card-rail,#homeScreen .fc26-nav-tabs{
+  touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain
+}
+#homeScreen .fc26-nav-tabs{overflow-x:auto;scrollbar-width:none}
+#homeScreen .fc26-nav-tabs::-webkit-scrollbar{display:none}
+.of-enter-btn{margin-top:2px;border:1px solid rgba(84,224,232,.5);background:rgba(84,224,232,.12);color:#8ee9f0;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;border-radius:12px;padding:8px 26px;cursor:pointer}
+.of-enter-btn:active{background:rgba(84,224,232,.25)}
+.of-card-kicker{font-size:7.5px;text-transform:uppercase;letter-spacing:1px;color:#5ad6e6;font-weight:800}
+.of-card-safe{font-size:7.5px;text-transform:uppercase;letter-spacing:1px;color:rgba(214,225,239,.55)}
+.of-card-big-count{font-size:21px;font-weight:900;color:#7ee6b4;margin:auto 0 2px}
+.of-card-sub{font-size:7.8px;color:rgba(214,225,239,.55);line-height:1.35}
+.of-card-icon{font-size:20px;line-height:1;margin:auto 0 2px}
+.of-next-wrap{margin:auto 0 2px}
+.of-mini-table{margin-top:2px;display:flex;flex-direction:column;gap:2px}
+.of-career-wrap{margin:auto 0 2px;display:flex;flex-direction:column;gap:3px;font-size:8.2px;color:rgba(214,225,239,.8)}
+.of-career-wrap b{color:#5ad6e6}
+.of-panel{background:linear-gradient(165deg,rgba(26,33,54,.92),rgba(12,16,28,.95));border:1px solid rgba(120,160,220,.16);border-radius:10px;padding:10px 12px}
+.of-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 8px}
+
+/* Donut (hub + finances) */
+.of-donut-wrap{position:relative;width:64px;height:64px;margin:2px auto}
+.of-donut-wrap.lg{width:112px;height:112px}
+.of-donut{width:100%;height:100%}
+.of-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.of-donut-lbl{font-size:5.5px;letter-spacing:1px;color:rgba(214,225,239,.5);text-transform:uppercase}
+.of-donut-val{font-size:9.5px;font-weight:900;color:#eef2ff}
+.of-donut-val.sm{font-size:10.5px}
+.of-donut-week{font-size:5.8px;color:#5ad6e6;font-weight:700}
+.of-donut-legend{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.of-donut-legend>div{display:flex;justify-content:space-between;font-size:7.6px;color:rgba(214,225,239,.75)}
+.of-donut-legend .lg{display:flex;align-items:center;gap:4px}
+.of-donut-legend .lg::before{content:'';width:6px;height:6px;border-radius:2px}
+.of-donut-legend .lg.g::before{background:#48df8f}.of-donut-legend .lg.o::before{background:#f2a54a}
+.of-donut-legend .lgv{font-weight:800;color:#eef2ff}
+
+/* Objectives */
+.of-obj-sect{font-size:7px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:#5ad6e6;margin:6px 0}
+.of-obj-card{background:linear-gradient(165deg,rgba(26,33,54,.92),rgba(12,16,28,.95));border:1px solid rgba(120,160,220,.16);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.of-obj-card.done{border-color:rgba(72,223,143,.4)}
+.of-obj-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.of-obj-kind{font-size:6.6px;font-weight:900;letter-spacing:1px;color:rgba(214,225,239,.45)}
+.of-obj-status{font-size:7px;font-weight:900;text-transform:uppercase}
+.of-obj-label{font-size:10.5px;font-weight:800;color:#eef2ff;margin-bottom:3px}
+.of-obj-detail{font-size:7.8px;color:rgba(214,225,239,.55);line-height:1.4;margin-bottom:7px}
+.of-obj-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.of-obj-fill{height:100%;background:linear-gradient(90deg,#48df8f,#5ad6e6);border-radius:3px;transition:width .4s}
+.of-obj-meta{display:flex;justify-content:space-between;font-size:7.4px;color:rgba(214,225,239,.6);margin-top:4px}
+
+/* Standings */
+.of-std-panel{height:100%;display:flex;flex-direction:column;background:linear-gradient(165deg,rgba(26,33,54,.92),rgba(12,16,28,.95));border:1px solid rgba(120,160,220,.16);border-radius:10px;padding:10px 12px}
+.of-panel-title{font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:#5ad6e6;margin-bottom:7px}
+.of-std-head,.of-std-row{display:grid;grid-template-columns:24px 1fr 24px 36px 30px;gap:4px;align-items:center;padding:0 8px}
+.of-std-head{font-size:6.6px;text-transform:uppercase;letter-spacing:.8px;color:rgba(214,225,239,.5);padding-bottom:5px;border-bottom:1px solid rgba(190,211,224,.12)}
+.of-std-row{min-height:27px;border-bottom:1px solid rgba(190,211,224,.06);font-size:8.6px;color:rgba(214,225,239,.85)}
+.of-std-row:last-child{border-bottom:none}
+.of-std-row.me{background:rgba(72,223,143,.09);border-left:2px solid #48df8f}
+.of-std-pos{font-weight:900}
+.of-std-club{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-std-pts{font-weight:900;color:#eef2ff;text-align:right}
+.of-std-p,.of-std-gd{text-align:right}
+
+/* ── Standings redesign — large central competition panel ── */
+#officeStandingsView{padding:0 14px 8px}
+.of-standings-shell{height:100%;display:flex;align-items:center;justify-content:center;padding:4px 0}
+.of-standings-panel{
+  width:min(100%,1080px);height:100%;min-height:0;display:flex;flex-direction:column;
+  border-radius:12px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(27,31,47,.98),rgba(17,20,32,.98));
+  border:1px solid rgba(190,205,230,.18);
+  box-shadow:0 22px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.03);
+}
+.of-std-top{
+  flex-shrink:0;display:flex;align-items:center;gap:12px;padding:12px 18px;
+  background:
+    radial-gradient(120% 160% at 28% 0%,rgba(186,74,54,.55),transparent 58%),
+    linear-gradient(100deg,rgba(96,50,50,.72),rgba(58,37,50,.76) 52%,rgba(36,34,50,.85));
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.of-std-arrow{
+  width:34px;height:38px;flex-shrink:0;border:0;border-radius:6px;background:transparent;
+  color:rgba(245,248,255,.8);font-family:var(--f-head);font-size:24px;font-weight:900;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.of-std-arrow:hover{background:rgba(255,255,255,.08);color:#fff}
+.of-std-comp{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.of-std-logo{
+  width:40px;height:32px;flex-shrink:0;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-head);font-size:9px;font-weight:900;letter-spacing:.2px;color:#fff;
+  padding:0 3px;overflow:hidden;
+  background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.05));
+  border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.28);
+}
+.of-std-name{
+  font-family:var(--f-head);font-size:21px;font-weight:900;letter-spacing:.5px;
+  color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+.of-std-season{
+  flex-shrink:0;font-family:var(--f-head);font-size:19px;font-weight:700;
+  color:rgba(242,246,255,.9);letter-spacing:1px;
+}
+.of-std-cols,.of-std-row{
+  display:grid;
+  grid-template-columns:36px minmax(150px,1fr) 58px 48px 48px 48px 42px 42px 46px 48px 52px;
+  align-items:center;column-gap:5px;padding:0 18px;
+}
+.of-std-cols{
+  flex-shrink:0;height:34px;font-size:11px;font-weight:600;
+  color:rgba(221,230,246,.78);
+}
+.of-std-cols span:nth-child(n+3){text-align:center}
+.of-std-scroll{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  padding-bottom:8px;
+}
+.of-std-scroll::-webkit-scrollbar{width:5px}
+.of-std-scroll::-webkit-scrollbar-thumb{background:rgba(220,235,255,.45);border-radius:3px}
+.of-std-sect{
+  display:flex;align-items:center;justify-content:center;height:28px;margin:2px 18px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.05);
+  font-family:var(--f-head);font-size:10px;font-weight:700;color:rgba(240,245,255,.9);
+  letter-spacing:.2px;
+}
+.of-std-row{
+  min-height:56px;color:rgba(236,242,252,.94);font-size:13px;
+  border-bottom:1px solid rgba(214,225,239,.11);
+}
+.of-std-row:last-child{border-bottom:0}
+.of-std-row.is-me{
+  background:linear-gradient(90deg,rgba(90,110,150,.18),rgba(255,255,255,.06));
+  box-shadow:inset 0 0 0 1px rgba(214,230,255,.16);
+}
+.of-std-row.is-me .of-std-clubname{font-weight:900;color:#fff}
+.of-std-num{text-align:center;font-weight:700;color:rgba(236,242,252,.92)}
+.of-std-poscell{display:flex;align-items:center;gap:6px;font-weight:900;color:#f5f7ff}
+.of-std-arrowin{font-size:12px;color:#fff}
+.of-std-club{display:flex;align-items:center;gap:12px;min-width:0}
+.of-std-crest{width:22px;height:26px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.of-std-crest svg{width:100%;height:100%;display:block}
+.of-std-clubname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.of-std-gdpos{color:#9ff0bd}
+.of-std-gdneg{color:#ff9a9a}
+.of-std-pts{text-align:center;font-family:var(--f-head);font-size:15px;font-weight:900;color:#fff}
+.of-std-next{display:flex;align-items:center;justify-content:center}
+.of-std-next .of-std-crest{width:19px;height:23px}
+.of-std-none{color:rgba(214,225,239,.22);font-size:12px}
+@media (max-width:760px){
+  .of-std-cols,.of-std-row{grid-template-columns:30px minmax(110px,1fr) 44px 36px 36px 36px 34px 34px 38px 40px;column-gap:3px;padding:0 10px}
+  .of-std-cols span:last-child,.of-std-row .of-std-next{display:none}
+  .of-std-name{font-size:16px}
+  .of-std-season{font-size:14px}
+  .of-std-sect{margin:2px 10px}
+  .of-std-row{min-height:46px;font-size:11px}
+}
+
+/* Calendar (office_calender.jpg) */
+.of-cal-layout{display:flex;gap:12px;height:100%}
+.of-cal-left{flex:0 0 128px;display:flex;flex-direction:column;gap:7px}
+.of-cal-dow{display:block;font-size:6.6px;text-transform:uppercase;letter-spacing:1.4px;color:#5ad6e6;font-weight:900}
+.of-cal-big{display:block;font-size:17px;font-weight:900;color:#eef2ff;line-height:1.1}
+.of-cal-year{display:block;font-size:8px;color:rgba(214,225,239,.5)}
+.of-cal-league{font-size:7.5px;text-transform:uppercase;letter-spacing:1px;color:#5ad6e6;font-weight:800}
+.of-cal-club{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:800;color:#eef2ff}
+.of-cal-badge{width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:rgba(84,224,232,.12);border:1px solid rgba(84,224,232,.3);border-radius:6px;font-size:11px}
+.of-cal-window{margin-top:auto;background:rgba(72,223,143,.08);border:1px solid rgba(72,223,143,.3);border-radius:8px;padding:7px 9px;font-size:7.8px;color:#7ee6b4;line-height:1.45}
+.of-win-open,.of-win-closed{display:block;font-weight:900}
+.of-win-days{display:block;font-size:13px;font-weight:900;color:#eef2ff;margin:2px 0}
+.of-win-sub{display:block;font-size:6.8px;color:rgba(214,225,239,.55)}
+.of-cal-right{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.of-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;background:linear-gradient(165deg,rgba(26,33,54,.92),rgba(12,16,28,.95));border:1px solid rgba(120,160,220,.16);border-radius:10px;padding:9px}
+.of-day{min-height:26px;border-radius:5px;background:rgba(255,255,255,.035);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:1px}
+.of-day.out{background:transparent;opacity:.28;cursor:default}
+.of-day-num{font-size:7.4px;color:rgba(214,225,239,.75)}
+.of-day.has-ev{background:rgba(84,224,232,.07)}
+.of-day.is-today{border-color:#54e0e8;background:rgba(84,224,232,.12)}
+.of-day.is-today .of-day-num{color:#8ee9f0;font-weight:900}
+.of-day.is-next{border-color:rgba(242,165,74,.55)}
+.of-day.is-sel{background:rgba(84,224,232,.2);border-color:#54e0e8}
+.of-day.res-w{background:rgba(72,223,143,.12)}
+.of-day.res-d{background:rgba(242,197,106,.1)}
+.of-day.res-l{background:rgba(255,110,110,.1)}
+.of-day-fix{font-size:5.6px;font-weight:800;color:#8ee9f0;white-space:nowrap;overflow:hidden;max-width:100%}
+.of-day-score{font-size:5.8px;font-weight:900;color:#eef2ff}
+.of-day-ev{font-size:7px;color:#93a6ff}
+.of-day-dot{font-size:6px;color:#5ad6e6;line-height:.6}
+.of-cal-event{flex:1;background:linear-gradient(165deg,rgba(26,33,54,.92),rgba(12,16,28,.95));border:1px solid rgba(120,160,220,.16);border-radius:10px;padding:9px 12px;overflow-y:auto}
+.of-ev-empty{font-size:8px;color:rgba(214,225,239,.4);font-style:italic}
+.of-ev-card{background:rgba(255,255,255,.03);border:1px solid rgba(190,211,224,.08);border-radius:7px;padding:7px 10px;margin-bottom:6px}
+.of-ev-card.win{border-color:rgba(147,166,255,.35)}
+.of-ev-card.youth{border-color:rgba(90,214,230,.35)}
+.of-ev-kind{font-size:6.2px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#5ad6e6;margin-bottom:2px}
+.of-ev-title{font-size:10px;font-weight:900;color:#eef2ff}
+.of-ev-sub{font-size:7.4px;color:rgba(214,225,239,.55);margin-top:2px}
+
+/* Finances shared */
+.of-fin-pane{display:none;gap:12px;height:100%}
+.of-fin-pane.is-open{display:flex}
+.of-fin-left{flex:0 0 148px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.of-fin-main{flex:1;background:linear-gradient(165deg,rgba(26,33,54,.92),rgba(12,16,28,.95));border:1px solid rgba(120,160,220,.16);border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.of-fin-main-title{font-size:8.5px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:#5ad6e6;margin-bottom:8px}
+.of-fin-stat{background:linear-gradient(165deg,rgba(26,33,54,.92),rgba(12,16,28,.95));border:1px solid rgba(120,160,220,.16);border-radius:10px;padding:9px 11px}
+.of-fin-stat.is-sel{border-color:#54e0e8;box-shadow:0 0 0 1px rgba(84,224,232,.5)}
+.of-fin-lbl{display:block;font-size:6.8px;text-transform:uppercase;letter-spacing:1px;color:rgba(214,225,239,.55);font-weight:800}
+.of-fin-big{display:block;font-size:14px;font-weight:900;color:#eef2ff;margin-top:2px}
+.of-fin-donut-row{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:0}
+.of-fin-leg{display:flex;flex-direction:column;gap:10px;min-width:100px}
+.of-fin-leg.right{align-items:flex-end;text-align:right}
+.of-leg-name{display:flex;align-items:center;gap:4px;font-size:7.4px;color:rgba(214,225,239,.7)}
+.of-leg-name::before{content:'';width:6px;height:6px;border-radius:2px;background:var(--sw,#5ad6e6)}
+.of-leg-val{font-size:8.6px;font-weight:900;color:#eef2ff}
+
+/* Transactions */
+.of-scroll-inner{height:100%;overflow-y:auto;overscroll-behavior:contain}
+.of-scroll-inner.sm{height:auto;max-height:170px}
+.of-tx-cat{display:flex;align-items:center;gap:8px;min-height:32px;padding:4px 9px;background:rgba(255,255,255,.03);border:1px solid rgba(190,211,224,.07);border-radius:7px;margin-bottom:5px;cursor:pointer}
+.of-tx-cat.is-sel{border-color:#54e0e8;background:rgba(84,224,232,.08)}
+.of-tx-ico{flex:0 0 18px;font-size:10px;text-align:center}
+.of-tx-name{flex:1;font-size:8px;font-weight:800;color:#eef2ff;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-tx-total{font-size:8.8px;font-weight:900}
+.of-txd-head{font-size:11px;font-weight:900;color:#eef2ff;margin-bottom:8px}
+.of-txd-grid{display:flex;gap:18px;margin-bottom:10px}
+.of-txd-lbl{display:block;font-size:6.2px;text-transform:uppercase;letter-spacing:1px;color:rgba(214,225,239,.5)}
+.of-txd-big{font-size:14px;font-weight:900;color:#eef2ff}
+.of-txd-sub{font-size:6.6px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:rgba(214,225,239,.45);margin-bottom:5px}
+.of-txd-row{display:flex;align-items:center;gap:8px;min-height:26px;padding:2px 8px;background:rgba(255,255,255,.03);border-radius:5px;margin-bottom:4px}
+.of-txd-date{font-size:6.8px;font-weight:900;color:#5ad6e6;min-width:46px;letter-spacing:.5px}
+.of-txd-label{flex:1;font-size:8px;color:rgba(214,225,239,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-txd-amt{font-size:8.6px;font-weight:900}
+
+/* Budget */
+.of-bud-panel{height:100%;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(165deg,rgba(26,33,54,.92),rgba(12,16,28,.95));border:1px solid rgba(120,160,220,.16);border-radius:10px;padding:10px 12px}
+.of-bud-sect{font-size:7px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:rgba(214,225,239,.5);margin:9px 0 4px}
+.of-bud-sect:first-child{margin-top:0}
+.of-bud-row{display:flex;align-items:center;gap:6px;font-size:8px;color:rgba(214,225,239,.8);padding:3.5px 0;border-bottom:1px solid rgba(190,211,224,.06)}
+.of-bud-dot{width:5px;height:5px;border-radius:2px;flex:0 0 5px}
+.of-bud-name{flex:1}
+.of-bud-val{font-weight:900}
+.of-bud-row.total{border-top:1px solid rgba(190,211,224,.18);margin-top:3px;padding-top:5px}
+.of-bud-zero{font-size:8px;color:rgba(214,225,239,.35)}
+.of-budget-num{color:#7ee6b4;margin-left:6px}
+.of-bars{flex:1;display:flex;align-items:flex-end;gap:5px;padding:8px 2px 0;min-height:64px}
+.of-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;min-width:0}
+.of-bar-val{font-size:5.6px;font-weight:800;color:rgba(214,225,239,.65);white-space:nowrap}
+.of-bar-track{width:100%;max-width:20px;flex:1;display:flex;align-items:flex-end}
+.of-bar-fill{width:100%;border-radius:3px 3px 0 0;min-height:2px;transition:height .4s}
+.of-bar-month{font-size:5.8px;color:rgba(214,225,239,.5);text-transform:uppercase}
+.of-bars-foot{display:flex;justify-content:space-between;margin-top:9px;padding-top:8px;border-top:1px solid rgba(190,211,224,.12)}
+.of-foot-lbl{display:block;font-size:6.6px;text-transform:uppercase;letter-spacing:.8px;color:rgba(214,225,239,.5)}
+.of-foot-val{font-size:11px;font-weight:900;color:#eef2ff}
+
+/* My Career */
+.of-car-layout{display:flex;gap:12px;height:100%}
+.of-car-left{flex:0 0 188px}
+.of-car-right{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.of-car-left .of-panel,.of-car-right .of-panel{height:100%}
+.of-car-name{font-size:14px;font-weight:900;color:#eef2ff}
+.of-car-nat{font-size:7.8px;color:#5ad6e6;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.of-car-club{font-size:9px;font-weight:800;color:rgba(214,225,239,.85);margin-bottom:8px}
+.of-car-rating-row{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+.of-car-rating{font-size:21px;font-weight:900;color:#7ee6b4}
+.of-car-sec{font-size:7.6px;text-transform:uppercase;letter-spacing:.8px;color:#7ee6b4}
+.of-car-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.of-car-stats>div{text-align:center;background:rgba(255,255,255,.04);border-radius:6px;padding:5px 2px}
+.of-car-stats strong{display:block;font-size:11px;font-weight:900;color:#eef2ff}
+.of-car-stats span{font-size:5.4px;text-transform:uppercase;letter-spacing:.4px;color:rgba(214,225,239,.5)}
+.of-trophy{display:flex;align-items:center;gap:8px;min-height:26px;padding:3px 8px;background:rgba(255,255,255,.03);border-radius:5px;margin-bottom:4px}
+.of-trophy span:first-child{font-size:11px}
+.of-trophy strong{display:block;font-size:8.6px;color:#f2c76a}
+.of-trophy span:last-child{font-size:6.8px;color:rgba(214,225,239,.5)}
+.of-trophy span:last-child, .of-trophy div{min-width:0}
+.of-ms-row{display:flex;align-items:center;gap:8px;min-height:24px;padding:3px 8px;background:rgba(255,255,255,.03);border-radius:5px;margin-bottom:4px}
+.of-ms-date{font-size:6.8px;font-weight:900;color:#5ad6e6;min-width:50px}
+.of-ms-txt{font-size:8px;color:rgba(214,225,239,.8)}
+
+/* Nav chips (months / finance tabs) */
+.of-navchip{font-size:8px;font-weight:800;color:rgba(214,225,239,.6);padding:3px 8px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.of-navchip.on{color:#8ee9f0;background:rgba(84,224,232,.14)}
+
+@media (max-height:420px){
+  .office-view{padding:4px 12px 6px}
+  .of-card{flex-basis:225px;width:225px;padding:10px 10px 8px}
+  .of-day{min-height:21px}
+  .of-fin-left{flex-basis:128px}
+  .of-car-left{flex-basis:158px}
+}
+@media (max-width:680px){
+  .of-cal-left{flex-basis:106px}
+  .of-fin-left{flex-basis:120px}
+  .of-car-left{flex-basis:150px}
+  .of-fin-leg{min-width:76px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ START ═══════════════════ -->
+<div id="startScreen" class="screen active">
+  <div class="s-wrap">
+    <div class="s-left"><div class="s-ball">&#9917;</div></div>
+    <div class="s-right">
+      <div class="s-badge">Season 2026</div>
+      <div class="s-title">FOOTBLEND<span>MANAGER 26</span></div>
+      <div class="s-sub">Build your dynasty. Pick your club.<br>Write football history.</div>
+      <div class="s-tap">Tap anywhere to begin · v0.2.17</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LOADING ═══════════════════ -->
+<div id="loadingScreen" class="screen">
+  <div class="l-wrap">
+    <div class="l-ring"></div>
+    <div class="l-name">FOOTBLEND</div>
+    <div class="l-track"><div class="l-fill" id="loadFill"></div></div>
+    <div class="l-status" id="loadStatus">Initialising...</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MODE SELECT ═══════════════════ -->
+<div id="modeSelectScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo">&#9917; FOOTBLEND</div>
+    <div class="tb-label">Select Game Mode</div>
+  </div>
+  <div style="flex:1; display:flex; justify-content:center; align-items:center; gap:20px; padding:20px;">
+    <!-- Manager Career Mode Tab -->
+    <div class="panel mode-tab" onclick="selectManagerMode()" style="width:210px; height:210px; padding:20px; cursor:pointer; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; border:1px solid rgba(59,130,246,0.3); background: rgba(22, 28, 40, 0.6); backdrop-filter: blur(10px); box-shadow: 0 0 15px rgba(59,130,246,0.15);">
+      <div style="font-size:32px; margin-bottom:12px;">👔</div>
+      <div style="font-family:var(--f-head); font-size:14px; font-weight:900; color:#f0f4ff; margin-bottom:8px;">MANAGER CAREER</div>
+      <div style="color:rgba(210,220,240,0.5); font-size:9px; line-height:1.3;">Build a dynasty. Manage tactics, transfers, finances, and squad development.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MANAGER PROFILE ═══════════════════ -->
+<div id="managerProfileScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo">&#9917; FOOTBLEND</div>
+    <div class="tb-label">Manager Setup</div>
+  </div>
+  <div style="flex:1; display:flex; justify-content:center; align-items:center; padding:20px;">
+    <!-- Profile panel occupying ~25% size of screen -->
+    <div class="panel" style="width:320px; max-width:90%; padding:20px; background: rgba(22, 28, 40, 0.8); backdrop-filter: blur(15px); border:1px solid rgba(255,255,255,0.08); gap:12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+      <div style="font-family:var(--f-head); font-size:13px; font-weight:900; color:#eef2ff; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom:8px; margin-bottom:4px; text-transform:uppercase; letter-spacing:1px;">Create Manager</div>
+      
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <label style="font-size:8px; font-weight:700; color:rgba(210,220,240,0.5); text-transform:uppercase; letter-spacing:1px;">Full Name</label>
+        <input type="text" id="mgrName" placeholder="e.g. Pep Guardiola" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 12px;font-size:11px;color:#eef2ff;outline:none;font-family:Arial,sans-serif;" />
+      </div>
+      
+      <div style="display:flex; flex-direction:column; gap:4px; position:relative;">
+        <label style="font-size:8px; font-weight:700; color:rgba(210,220,240,0.5); text-transform:uppercase; letter-spacing:1px;">Nationality</label>
+        <input type="text" id="mgrNationality" placeholder="e.g. Spain, England..." autocomplete="off" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 12px;font-size:11px;color:#eef2ff;outline:none;font-family:Arial,sans-serif;" />
+        <div id="mgrNatDropdown" style="display:none; position:absolute; top:42px; left:0; right:0; max-height:120px; overflow-y:auto; background:rgba(22,28,40,0.98); border:1px solid rgba(255,255,255,0.15); border-radius:8px; z-index:1000; box-shadow:0 8px 24px rgba(0,0,0,0.7); scrollbar-width:thin;">
+          <!-- Dropdown items will be dynamically generated -->
+        </div>
+      </div>
+      
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <label style="font-size:8px; font-weight:700; color:rgba(210,220,240,0.5); text-transform:uppercase; letter-spacing:1px;">Age (40 - 85)</label>
+        <input type="number" id="mgrAge" value="45" min="40" max="85" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:8px 12px;font-size:11px;color:#eef2ff;outline:none;font-family:Arial,sans-serif;" />
+      </div>
+      
+      <button onclick="confirmManagerProfile()" style="width:100%; padding:10px; margin-top:8px; border-radius:6px; background:linear-gradient(135deg,#3b82f6,#60a5fa); border:none; color:#fff; font-family:var(--f-head); font-size:11px; font-weight:900; cursor:pointer; text-transform:uppercase; letter-spacing:1.5px; box-shadow: 0 4px 12px rgba(59,130,246,0.3); transition: opacity 0.2s;">
+        Next &#8594;
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MANAGER PROFILE DETAILS SCREEN ═══════════════════ -->
+<div id="managerDetailScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo">&#9917; MANAGER PROFILE</div>
+    <span class="ftext-btn" onclick="showScreen('homeScreen')" style="margin-right:12px;cursor:pointer;">&larr; Back</span>
+  </div>
+  <div style="flex:1; display:flex; flex-direction:row; overflow:hidden; gap:16px; padding:12px 16px; max-width:860px; width:95%; max-height:430px; margin:auto;">
+    
+    <!-- Left Column: Manager Info & Rating & Stats (Pill/Card style) -->
+    <div style="flex:1; display:flex; flex-direction:column; gap:12px; height:100%; overflow-y:auto;">
+      <!-- Manager Card -->
+      <div class="panel" style="padding:12px; background: rgba(22, 28, 40, 0.7); backdrop-filter: blur(10px); gap:8px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <!-- Avatar silhouette or icon -->
+          <div style="width:40px; height:40px; border-radius:50%; background: rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.3); display:flex; align-items:center; justify-content:center; font-size:20px;">👔</div>
+          <div style="display:flex; flex-direction:column; gap:1px;">
+            <div style="font-family:var(--f-head); font-size:12px; font-weight:900; color:#fff;" id="mdMgrName">Coach Name</div>
+            <div style="font-size:7px; color:rgba(210,220,240,0.5); text-transform:uppercase; letter-spacing:1px;" id="mdMgrNation">Nationality</div>
+          </div>
+        </div>
+        
+        <div class="sqr-divider" style="margin:4px 0;height:1px;background:rgba(255,255,255,0.05);"></div>
+        
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <div style="background:rgba(255,255,255,0.02); padding:5px 8px; border-radius:6px; display:flex; flex-direction:column;">
+            <span style="font-size:6px; color:rgba(130,150,185,0.4); text-transform:uppercase;">Age</span>
+            <span style="font-size:10px; font-weight:700; color:#fff;" id="mdMgrAge">40</span>
+          </div>
+          <div style="background:rgba(255,255,255,0.02); padding:5px 8px; border-radius:6px; display:flex; flex-direction:column;">
+            <span style="font-size:6px; color:rgba(130,150,185,0.4); text-transform:uppercase;">Job Security</span>
+            <span style="font-size:10px; font-weight:700; color:#10b981;" id="mdMgrSecurity">Stable</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Manager Rating Card -->
+      <div class="panel" style="padding:12px; background: rgba(22, 28, 40, 0.7); backdrop-filter: blur(10px); gap:6px;">
+        <div style="font-size:7px; font-weight:700; color:rgba(130,150,185,0.4); text-transform:uppercase; letter-spacing:1px;">Manager Rating</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="font-family:var(--f-head); font-size:28px; font-weight:900; color:#60a5fa;" id="mdMgrRating">60</div>
+          <div style="flex:1;">
+            <div style="height:4px; background:rgba(255,255,255,0.05); border-radius:2px; overflow:hidden;">
+              <div id="mdMgrRatingBar" style="height:100%; width:60%; background:linear-gradient(90deg,#3b82f6,#60a5fa); border-radius:2px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Career Stats -->
+      <div class="panel" style="padding:12px; background: rgba(22, 28, 40, 0.7); backdrop-filter: blur(10px); gap:6px;">
+        <div style="font-size:7px; font-weight:700; color:rgba(130,150,185,0.4); text-transform:uppercase; letter-spacing:1px;">Manager History</div>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; text-align:center;">
+          <div style="background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.15); padding:6px; border-radius:6px;">
+            <div style="font-size:6px; color:rgba(16,185,129,0.7); font-weight:700;">WINS</div>
+            <div style="font-size:12px; font-weight:900; color:#10b981;" id="mdMgrWins">0</div>
+          </div>
+          <div style="background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.15); padding:6px; border-radius:6px;">
+            <div style="font-size:6px; color:rgba(245,158,11,0.7); font-weight:700;">DRAWS</div>
+            <div style="font-size:12px; font-weight:900; color:#f59e0b;" id="mdMgrDraws">0</div>
+          </div>
+          <div style="background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.15); padding:6px; border-radius:6px;">
+            <div style="font-size:6px; color:rgba(239,68,68,0.7); font-weight:700;">LOSSES</div>
+            <div style="font-size:12px; font-weight:900; color:#ef4444;" id="mdMgrLosses">0</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:7.5px; color:rgba(210,220,240,0.5); padding-top:4px;">
+          <span>Goals Scored: <strong id="mdMgrGF" style="color:#fff;">0</strong></span>
+          <span>Goals Conceded: <strong id="mdMgrGA" style="color:#fff;">0</strong></span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Right Column: Trophies & Press Rumors -->
+    <div style="flex:1.2; display:flex; flex-direction:column; gap:12px; height:100%; overflow-y:auto;">
+      <!-- Trophies panel -->
+      <div class="panel" style="flex:1; padding:12px; background: rgba(22, 28, 40, 0.7); backdrop-filter: blur(10px); gap:6px; min-height:100px; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="font-size:7px; font-weight:700; color:rgba(130,150,185,0.4); text-transform:uppercase; letter-spacing:1px; flex-shrink:0;">Cabinet of Trophies</div>
+        <div id="mdTrophiesList" style="flex:1; overflow-y:auto; display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; padding-top:4px;">
+          <div style="font-size:8px; color:rgba(130,150,185,0.3); font-style:italic; width:100%; text-align:center; padding:12px;">No trophies won yet. Win your domestic league to claim one!</div>
+        </div>
+      </div>
+      
+      <!-- Media Rumors -->
+      <div class="panel" style="flex:1.2; padding:12px; background: rgba(22, 28, 40, 0.7); backdrop-filter: blur(10px); gap:6px; min-height:130px; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="font-size:7px; font-weight:700; color:rgba(130,150,185,0.4); text-transform:uppercase; letter-spacing:1px; flex-shrink:0;">Media &amp; Press Rumors</div>
+        <div id="mdRumorsList" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
+          <!-- Rumors will be injected here -->
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<!-- ═══════════════════ CLUB SELECT (country → league → club, one screen) ═══════════════════ -->
+<div id="clubScreen" class="screen">
+
+  <!-- Career setup / club selection header -->
+  <div class="fc26-cs-topbar">
+    <div class="fc26-tm-topbar-left">
+      <span class="fc26-tm-back" onclick="backFromClubSelect()">&#8249;</span>
+      <div class="fc26-cs-gender-toggle">
+        <span class="fc26-cs-gender-btn fc26-cs-gender-active">Men's Teams</span>
+        <span class="fc26-cs-gender-btn">Women's Teams</span>
+      </div>
+    </div>
+    <span class="fc26-cs-league-label" id="csLeagueName">Choose Club</span>
+  </div>
+
+  <!-- Main layout -->
+  <div class="cs-layout">
+
+    <!-- LEFT RAIL: Country / Club / League selectors -->
+    <div class="cs-left-rail">
+
+      <!-- A. Country selector -->
+      <div class="cs-rail-box cs-country-box" id="csCountryBox">
+        <button class="cs-rail-arrow" onclick="csCycleCountry(-1)" aria-label="Previous country">&#8249;</button>
+        <div class="cs-rail-info">
+          <div class="cs-rail-kicker">Country</div>
+          <div class="cs-rail-value" id="csCountryName">Spain</div>
+          <div class="cs-rail-count" id="csCountryCounter"></div>
+        </div>
+        <button class="cs-rail-arrow" onclick="csCycleCountry(1)" aria-label="Next country">&#8250;</button>
+      </div>
+
+      <!-- B. Club selector (largest component) -->
+      <div class="cs-club-box" id="csClubBox">
+        <button class="cs-arrow cs-arrow-side" onclick="csCycleClub(-1)" aria-label="Previous club">&#8249;</button>
+        <div class="cs-club-inner">
+          <div class="cs-club-kicker">Select Club</div>
+          <div class="cs-club-name" id="csClubName">Select Club</div>
+          <div class="cs-crest" id="csCrestHost"></div>
+          <div class="cs-club-extra">
+            <span class="cs-rating-badge" id="csRatingBadge">--</span>
+            <div class="cs-stars" id="csStars"></div>
+          </div>
+          <div class="cs-club-league" id="csClubLeague">--</div>
+          <div class="cs-counter" id="csCounter"></div>
+        </div>
+        <button class="cs-arrow cs-arrow-side" onclick="csCycleClub(1)" aria-label="Next club">&#8250;</button>
+      </div>
+
+      <!-- C. League selector -->
+      <div class="cs-rail-box cs-league-box" id="csLeagueBox">
+        <button class="cs-rail-arrow" onclick="csCycleLeague(-1)" aria-label="Previous league">&#8249;</button>
+        <div class="cs-rail-info">
+          <div class="cs-rail-kicker">League</div>
+          <div class="cs-rail-value" id="csLeagueBoxName">--</div>
+          <div class="cs-rail-count" id="csLeagueCounter"></div>
+        </div>
+        <button class="cs-rail-arrow" onclick="csCycleLeague(1)" aria-label="Next league">&#8250;</button>
+      </div>
+
+      <button class="cs-confirm-btn" id="clubConfirmBtn" onclick="confirmClub()">CONTINUE</button>
+      <!-- Legacy hidden elements so old JS doesn't break -->
+      <div style="display:none;">
+        <div id="ciEmpty"></div><div id="ciCard"></div>
+        <div id="ciLeague"></div><div id="ciName"></div>
+        <div id="ciRating"></div><div id="ciStadium"></div>
+        <div id="ciBudget"></div><div id="ciBudgetBar"></div>
+        <div id="clubList"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT GRID -->
+    <div class="cs-right-grid">
+
+      <!-- Col A: Kit (tall) + Stadium (small) -->
+      <div class="cs-col-a">
+        <div class="cs-box cs-kit-box">
+          <div class="cs-box-lbl">Club Kit</div>
+          <div id="csKitHost" class="fb-kit-host"></div>
+        </div>
+        <div class="cs-box cs-stadium-box">
+          <div class="cs-box-lbl">Stadium</div>
+          <div class="cs-stadium-name" id="csStadiumName">--</div>
+        </div>
+      </div>
+
+      <!-- Col B: Club info (large square) + Board exp (wide rect) -->
+      <div class="cs-col-b">
+        <div class="cs-box cs-info-box">
+          <!-- Founded -->
+          <div class="cs-info-section">
+            <div class="cs-box-lbl">Founded</div>
+            <div class="cs-founded" id="csFounded">--</div>
+          </div>
+          <!-- Trophies -->
+          <div class="cs-trophies-row">
+            <div class="cs-trophy-item">
+              <div class="cs-trophy-val" id="csDomLeagues">--</div>
+              <div class="cs-box-lbl">Dom. Leagues</div>
+            </div>
+            <div class="cs-trophy-item">
+              <div class="cs-trophy-val" id="csDomCups">--</div>
+              <div class="cs-box-lbl">Dom. Cups</div>
+            </div>
+            <div class="cs-trophy-item">
+              <div class="cs-trophy-val" id="csUcl">--</div>
+              <div class="cs-box-lbl">UCL</div>
+            </div>
+          </div>
+          <!-- Worth + Budget -->
+          <div class="cs-worth-row">
+            <div class="cs-worth-item">
+              <div class="cs-box-lbl">Club Worth</div>
+              <div class="cs-worth-val" id="csWorth">--</div>
+            </div>
+            <div class="cs-worth-item">
+              <div class="cs-box-lbl">Transfer Budget</div>
+              <div class="cs-worth-val" id="csBudgetVal">--</div>
+            </div>
+          </div>
+        </div>
+        <!-- Board expectations wide rect -->
+        <div class="cs-box cs-board-box">
+          <div class="cs-box-lbl">Board Expectations</div>
+          <div class="cs-board-text" id="csBoardExp">--</div>
+        </div>
+      </div>
+
+      <!-- Col C: Three stacked square boxes -->
+      <div class="cs-col-c">
+        <div class="cs-box cs-attr-box">
+          <div class="cs-box-lbl">Fanbase Devotion</div>
+          <div class="cs-attr-val" id="csFanbase">--</div>
+        </div>
+        <div class="cs-box cs-attr-box">
+          <div class="cs-box-lbl">Youth Facilities</div>
+          <div class="cs-attr-val" id="csYouth">--</div>
+        </div>
+        <div class="cs-box cs-attr-box">
+          <div class="cs-box-lbl">Financial Stability</div>
+          <div class="cs-attr-val" id="csFinancial">--</div>
+        </div>
+      </div>
+
+    </div><!-- /cs-right-grid -->
+  </div><!-- /cs-layout -->
+</div>
+
+<!-- ═══════════════════ HOME ═══════════════════ -->
+<div id="homeScreen" class="screen">
+
+  <!-- EA FC 26 top navigation bar -->
+  <div class="fc26-topnav">
+    <div class="fc26-logo-wrap">
+      <div class="fc26-logo-icon">⚽</div>
+    </div>
+    <span class="fb-nav-home" id="fbNavHome">Home</span>
+    <div class="fb-nav-slot">
+      <nav class="fc26-nav-tabs" id="fbPrimaryNav" role="tablist" aria-label="Primary navigation"></nav>
+      <nav class="fb-focus-nav" id="fbFocusNav" aria-label="Section navigation"></nav>
+    </div>
+    <div class="fc26-club-pill" onclick="openManagerDetailScreen()">
+      <div class="fc26-club-badge-icon">🏆</div>
+      <div class="fc26-club-pill-info">
+        <span class="fc26-club-pill-name" id="hManagerName">Club</span>
+        <div class="fc26-club-morale-bar">
+          <div class="fc26-club-morale-fill"></div>
+        </div>
+      </div>
+      <div class="fc26-shield-icon">🛡</div>
+    </div>
+  </div>
+
+  <!-- Secondary navigation carousel — shared by every primary section -->
+  <div class="fb-carousel" id="fbCarousel">
+    <div class="fb-viewport" id="fbViewport">
+      <div class="fb-track" id="fbTrack"></div>
+    </div>
+    <div class="fb-dots" id="fbDots"></div>
+  </div>
+
+  <!-- Main home body: left content + right news -->
+  <div class="fc26-home-body">
+
+    <!-- LEFT: Date, fixture, advance, tasks -->
+    <div class="fc26-home-left">
+
+      <!-- Date header -->
+      <div class="fc26-date-block">
+        <div class="fc26-date-text" id="hDateDisplay">THURSDAY, APR 23</div>
+        <div class="fc26-date-sub" id="hLeagueName">Premier League · Season 2026</div>
+      </div>
+      <div class="fc26-next-fixture-label" id="hNextInLabel">Next Fixture in 3 days</div>
+      <div class="fc26-home-divider"></div>
+
+      <!-- Next Fixture block -->
+      <div class="fc26-fixture-block">
+        <div class="fc26-fixture-comp-row">
+          <div class="fc26-fixture-comp-badge">🏆</div>
+          <div class="fc26-fixture-comp-info">
+            <span class="fc26-comp-name" id="hFixtureComp">Premier League</span>
+            <span class="fc26-comp-date" id="hFixtureDate">April 26 · 3:00 PM</span>
+          </div>
+        </div>
+        <div class="fc26-fixture-teams">
+          <div class="fc26-fixture-team-wrap">
+            <div class="fc26-ftm-badge" id="hHomeTeamBadge">🏠</div>
+            <div class="fc26-ftm-name" id="hNextMatchTitle">HOME TEAM</div>
+          </div>
+          <div class="fc26-fixture-teams-sep"></div>
+          <div class="fc26-fixture-team-wrap">
+            <div class="fc26-ftm-badge" id="hAwayTeamBadge">🏆</div>
+            <div class="fc26-ftm-name" id="hNextMatchSub">AWAY TEAM</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advance button -->
+      <button class="fc26-advance-btn" onclick="homeTap('nextmatch')">Advance</button>
+      <div class="fc26-home-divider" style="margin-top:10px;"></div>
+
+      <!-- Task list — shown in default content mode -->
+      <div class="fc26-tasks-scroll" id="homeContentArea">
+        <div id="hContent-default" class="home-content active">
+          <div class="fc26-task-item fc26-task-plain" onclick="homeTap('squad')">
+            <div class="fc26-task-icon-wrap"><span>👔</span></div>
+            <div class="fc26-task-text">Manage Squad</div>
+          </div>
+          <div class="fc26-task-item fc26-task-highlighted" onclick="homeTap('transfers')">
+            <div class="fc26-task-icon-wrap"><span>🔄</span></div>
+            <div class="fc26-task-text">Transfer Market Open</div>
+          </div>
+          <div class="fc26-task-item fc26-task-plain" onclick="homeTap('training')">
+            <div class="fc26-task-icon-wrap"><span>⚡</span></div>
+            <div class="fc26-task-text">Training Session Available</div>
+          </div>
+          <div class="fc26-task-item fc26-task-plain" onclick="homeTap('table')">
+            <div class="fc26-task-icon-wrap"><span>📊</span></div>
+            <div class="fc26-task-text">View League Table</div>
+          </div>
+        </div>
+        <div id="hContent-team" class="home-content">
+          <div class="fc26-task-item fc26-task-highlighted" onclick="homeTap('squad')">
+            <div class="fc26-task-icon-wrap"><span>📋</span></div>
+            <div class="fc26-task-text">Lineup &amp; Formation</div>
+          </div>
+          <div class="fc26-task-item fc26-task-plain" onclick="homeTap('training')">
+            <div class="fc26-task-icon-wrap"><span>⚡</span></div>
+            <div class="fc26-task-text">Training</div>
+          </div>
+          <div class="fc26-task-item fc26-task-plain" onclick="homeTap('teamManagement')">
+            <div class="fc26-task-icon-wrap"><span>📈</span></div>
+            <div class="fc26-task-text">Team Management</div>
+          </div>
+        </div>
+      </div>
+      <div class="fc26-tasks-footer">
+        <span id="hOvrBig" style="display:none;"></span>
+        5 Tasks
+      </div>
+
+    </div><!-- /fc26-home-left -->
+
+    <!-- RIGHT: News card -->
+    <div class="fc26-home-right">
+      <div class="fc26-news-card">
+        <div class="fc26-news-hdr">
+          <div class="fc26-news-badge-type">GOAL</div>
+          <div class="fc26-news-date-txt" id="hNewsDateLabel">Today</div>
+        </div>
+        <div class="fc26-news-img-placeholder" id="hNewsImgArea">
+          <div class="fc26-news-img-icon">📰</div>
+        </div>
+        <div class="fc26-news-text-area">
+          <p id="hNewsBody">The latest transfer news and match updates for your club will appear here as you progress through the season.</p>
+        </div>
+        <div class="fc26-news-footer">
+          <div class="fc26-news-footer-item" style="cursor:pointer" onclick="fbLikeNews()">♡ <span id="hNewsLikes">637</span></div>
+          <div class="fc26-news-footer-item" style="cursor:pointer" onclick="fbCycleComments()">💬 <span id="hNewsComments">59</span></div>
+          <div class="fc26-news-show-btn" style="cursor:pointer" onclick="showScreen('mediaScreen')">Show Comments</div>
+        </div>
+      </div>
+      <div class="fc26-dots-nav">
+        <span class="fc26-dot" style="cursor:pointer" onclick="fbCycleNews(0)"></span>
+        <span class="fc26-dot fc26-dot-active" style="cursor:pointer" onclick="fbCycleNews(1)"></span>
+        <span class="fc26-dot" style="cursor:pointer" onclick="fbCycleNews(0)"></span>
+        <span class="fc26-dot" style="cursor:pointer" onclick="fbCycleNews(0)"></span>
+      </div>
+    </div><!-- /fc26-home-right -->
+
+  </div><!-- /fc26-home-body -->
+
+  <!-- Data-driven feature pane — same shell, no extra layout -->
+  <div class="fb-genview" id="fbGenView">
+    <div class="fb-genbody" id="fbGenBody"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ SQUAD ═══════════════════ -->
+<div id="squadScreen" class="screen career-section-screen">
+  <div class="career-section-topbar">
+    <span class="career-section-name" id="sqClubName">Squad</span>
+    <span class="career-section-meta" id="sqLeagueName">SQUAD MANAGEMENT</span>
+  </div>
+
+  <div class="career-card-view" id="squadCardView">
+    <div class="career-card-rail" aria-label="Squad options">
+      <article class="career-menu-card is-selected" onclick="openSquadSettings()">
+        <h2>Tactical Vision</h2><p class="career-card-kicker">Current Tactical Vision</p>
+        <div class="career-card-symbol">⚖</div><strong>Standard</strong>
+      </article>
+      <article class="career-menu-card" onclick="showSquadWorkspace()">
+        <h2>Team Management</h2><p class="career-card-kicker">Your Default XI</p>
+        <div class="mini-pitch"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="condition-row"><span>⚡<small>Fitness</small></span><span>◆<small>Sharpness</small></span><span>☺<small>Morale</small></span></div>
+      </article>
+      <article class="career-menu-card" onclick="showSquadWorkspace()">
+        <h2>Team Sheets</h2><p class="career-card-kicker">Created Team Sheets: 1</p>
+        <div class="career-card-symbol">▥</div><p>Create and manage alternative lineups for every opponent.</p>
+      </article>
+      <article class="career-menu-card" onclick="openSquadHub()">
+        <h2>Squad Hub</h2><p class="career-card-kicker">Players &amp; Contracts</p>
+        <div class="career-card-symbol">☷</div><p>Review your squad, form, statistics and contracts.</p>
+      </article>
+       <article class="career-menu-card" onclick="showSquadDevelopment()">
+         <h2>Development Plan</h2><p class="career-card-kicker">Training Plans</p>
+        <div class="career-card-symbol">↗</div><p>Develop attributes, fitness and sharpness.</p>
+      </article>
+      <article class="career-menu-card" onclick="openSquadSettings()">
+        <h2>Roles &amp; Assignments</h2><p class="career-card-kicker">Set Piece Duties</p>
+        <div class="career-card-symbol">◎</div><p>Choose formations, roles and match responsibilities.</p>
+      </article>
+    </div>
+    <div class="career-card-action">Swipe to explore squad options</div>
+  </div>
+
+  <div class="career-detail-view" id="squadDetailView">
+    <div class="squad-workspace-tabs">
+      <span class="is-active" onclick="showSquadWorkspace()">Team Management</span>
+      <span onclick="showSquadDevelopment()">Development Plan</span>
+    </div>
+    <div class="sq-body">
+      <div class="sq-left">
+        <div class="sq-pitch" id="sqPitch"></div>
+        <div class="sq-subs"><div class="subs-row" id="subsRow"></div></div>
+      </div>
+      <div class="sq-right">
+        <div class="sqr-empty" id="sqrEmpty"><div class="compact-empty">Select a player</div></div>
+        <div class="sqr-card" id="sqrCard">
+          <div class="sqr-top"><div class="sqr-avatar" id="sqrAvatar">--</div><div class="sqr-ovr" id="sqrOvr">--</div><div class="sqr-posname"><div class="sqr-pos" id="sqrPos">POS</div><div class="sqr-pname" id="sqrName">Player</div><div class="sqr-nat" id="sqrNat">Nation</div></div></div>
+          <button class="compact-profile-btn" onclick="openPlayerInfo(currentSqrPlayer)">View Full Profile</button>
+          <div class="sqr-divider"></div>
+          <div class="sqr-info-grid"><div class="sqr-info-row"><span class="sqr-info-lbl">Age</span><span class="sqr-info-val" id="sqrAge">--</span></div><div class="sqr-info-row"><span class="sqr-info-lbl">Height</span><span class="sqr-info-val" id="sqrHt">--</span></div><div class="sqr-info-row"><span class="sqr-info-lbl">Weight</span><span class="sqr-info-val" id="sqrWt">--</span></div><div class="sqr-info-row"><span class="sqr-info-lbl">Foot</span><span class="sqr-info-val" id="sqrFt">--</span></div></div>
+          <div class="sqr-info-grid"><div class="sqr-info-row"><span class="sqr-info-lbl">Morale</span><span class="sqr-info-val" id="sqrMorale">--</span></div><div class="sqr-info-row"><span class="sqr-info-lbl">Energy</span><span class="sqr-info-val" id="sqrFitness">--</span></div><div class="sqr-info-row"><span class="sqr-info-lbl">Sharpness</span><span class="sqr-info-val" id="sqrSharp">--</span></div></div>
+          <div class="sqr-stars-row"><div class="sqr-stars"><span class="sqr-info-lbl">WF</span><span id="sqrWf" class="sqr-star-val">★★★★</span></div><div class="sqr-stars"><span class="sqr-info-lbl">SM</span><span id="sqrSm" class="sqr-star-val">★★★★</span></div></div>
+          <div id="sqrInjury" class="compact-injury"></div>
+          <div><div class="sqr-info-lbl">Form (last 5)</div><div class="sqr-form" id="sqrForm"></div></div>
+          <div class="sqr-divider"></div>
+          <div class="sqr-attrs">
+            <div class="sqr-attr-row"><span class="sqr-attr-lbl">Pace</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-pac"></div></div><span class="sqr-attr-val" id="val-pac">--</span></div><div class="sqr-attr-row"><span class="sqr-attr-lbl">Shooting</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-sho"></div></div><span class="sqr-attr-val" id="val-sho">--</span></div><div class="sqr-attr-row"><span class="sqr-attr-lbl">Passing</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-pas"></div></div><span class="sqr-attr-val" id="val-pas">--</span></div><div class="sqr-attr-row"><span class="sqr-attr-lbl">Dribbling</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-dri"></div></div><span class="sqr-attr-val" id="val-dri">--</span></div><div class="sqr-attr-row"><span class="sqr-attr-lbl">Defending</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-def"></div></div><span class="sqr-attr-val" id="val-def">--</span></div><div class="sqr-attr-row"><span class="sqr-attr-lbl">Physical</span><div class="sqr-attr-bar"><div class="sqr-attr-fill" id="bar-phy"></div></div><span class="sqr-attr-val" id="val-phy">--</span></div>
+          </div>
+          <div id="sqrSeasonStats"></div>
+          <div class="compact-player-actions"><button id="sqrListBtn" onclick="toggleTransferList()">List for Transfer</button><button onclick="addToShortlist()">Add to Shortlist</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TEAM MANAGEMENT · TACTICS ═══════════════════ -->
+  <div class="tm-tactics-view" id="tmTacticsView">
+    <div class="tac-stage">
+      <button class="tac-arrow tac-prev" type="button" onclick="tacCycle(-1)" aria-label="Previous tactic">‹</button>
+      <div class="tac-viewport"><div class="tac-track" id="tacTrack"></div></div>
+      <button class="tac-arrow tac-next" type="button" onclick="tacCycle(1)" aria-label="Next tactic">›</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TEAM MANAGEMENT · ASSIGNMENTS ═══════════════════ -->
+  <div class="tm-assign-view" id="tmAssignView">
+    <div class="asg-left">
+      <div class="asg-head"><span>Assignment</span><span>Assignee</span></div>
+      <div class="asg-list" id="asgList"></div>
+    </div>
+    <div class="asg-right">
+      <div class="asg-player" id="asgPlayer"></div>
+      <div class="asg-pitch-wrap"><div class="asg-pitch" id="asgPitch"></div></div>
+    </div>
+  </div>
+
+  <div class="squad-development-view" id="squadDevelopmentView">
+    <!-- Growth — all players + selected player's development information -->
+    <div class="dp-view is-open" id="dpGrowthView">
+      <div class="dp-list-panel">
+        <div class="dp-list-head"><span>Pos</span><span>Name</span><span>OVR</span></div>
+        <div class="dp-list-body" id="dpGrowthList"></div>
+      </div>
+      <div class="dp-side" id="dpGrowthInfo"></div>
+    </div>
+
+    <!-- Individual player development plan selection -->
+    <div class="dp-view dp-select-view" id="dpPlanSelectView">
+      <div class="dp-sel-left">
+        <button class="dp-back" type="button" onclick="devPlanBack()">&#8249; Back</button>
+        <div id="dpSelPlayer"></div>
+        <div class="dp-sel-plans-label">Growth</div>
+        <div class="dp-plan-list" id="dpPlanList"></div>
+      </div>
+      <div class="dp-side dp-plan-detail" id="dpPlanDetail"></div>
+    </div>
+
+    <!-- Position — squad list + available positions -->
+    <div class="dp-view" id="dpPositionView">
+      <div class="dp-list-panel">
+        <div class="dp-list-head"><span>Pos</span><span>Name</span><span>OVR</span></div>
+        <div class="dp-list-body" id="dpPosList"></div>
+      </div>
+      <div class="dp-side" id="dpPositionInfo"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SQUAD · IDEAL QUALITY / COACH MANAGEMENT ═══════════════════ -->
+  <div class="squad-ideal-view" id="squadIdealView">
+    <div class="iq-layout">
+      <div class="iq-left" id="iqDepartments"></div>
+      <div class="iq-right">
+        <div class="iq-right-head">Development Boost <span id="iqBoostClub"></span></div>
+        <div class="iq-boost-list" id="iqBoostList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ SQUAD HUB ═══════════════════ -->
+  <div class="squad-hub-view" id="squadHubView">
+    <div class="shb-layout">
+      <!-- LEFT HALF: player list, columns change per tab -->
+      <div class="shb-list">
+        <div class="shb-head" id="shbHead"></div>
+        <div class="shb-body" id="shbBody"></div>
+      </div>
+      <!-- RIGHT HALF: player panel — blank figure area + info -->
+      <div class="shb-side">
+        <div class="shb-portrait"></div>
+        <div class="shb-panel" id="shbInfo"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ ACADEMY (Youth Team Hub) ═══════════════════ -->
+<div id="trainingScreen" class="screen career-section-screen">
+
+  <!-- Academy sub-tab rail (shown inside detail views) -->
+  <div class="academy-subtabs" id="academySubTabs">
+    <span data-view="squad" onclick="openAcademyYouthSquad()">Youth Squad</span>
+    <span data-view="devplans" onclick="openAcademyDevPlans()">Development Plans</span>
+    <span data-view="staff" onclick="openAcademyStaff()">Youth Staff</span>
+  </div>
+
+  <!-- ═══ HUB (ref: academy.jpg) ═══ -->
+  <div class="career-card-view" id="academyCardView">
+    <div class="academy-card-rail">
+      <article class="ac-card">
+        <h2>Youth Tournament</h2>
+        <p class="ac-card-kicker" id="acTourDays">Ends in — days</p>
+        <div class="ac-tour-stage" id="acTourStage">Quarter-Final</div>
+        <div class="ac-tour-teams">
+          <div class="ac-tour-team"><div class="ac-tour-badge">🛡️</div><span id="acTourHome">—</span></div>
+          <div class="ac-tour-vs">VS</div>
+          <div class="ac-tour-team"><div class="ac-tour-badge">🛡️</div><span id="acTourAway">—</span></div>
+        </div>
+      </article>
+      <article class="ac-card" onclick="openAcademyYouthSquad()">
+        <h2>Youth Squad</h2>
+        <p class="ac-card-kicker" id="acHubSquadCount">Highest Potential</p>
+        <div class="ac-hub-players" id="acHubSquadList"></div>
+      </article>
+      <article class="ac-card" onclick="openAcademyStaff()">
+        <h2>Youth Scouts</h2>
+        <p class="ac-card-kicker" id="acHubScoutAvail">Available</p>
+        <div class="ac-hub-scout">
+          <div class="ac-hub-sname" id="acHubScoutName">No scouts hired</div>
+          <div class="ac-hub-srow"><span></span><span>Judgement</span><span>Experience</span></div>
+          <div class="ac-hub-srow"><span></span><span id="acHubScoutJud" style="color:#fbbf24;">☆☆☆☆☆</span><span id="acHubScoutExp" style="color:#fbbf24;">☆☆☆☆☆</span></div>
+          <div class="ac-hub-srow"><span></span><span>Scouting</span><span>Players Found</span></div>
+          <div class="ac-hub-srow"><span></span><span id="acHubScouting">—</span><span id="acHubFound">—</span></div>
+        </div>
+      </article>
+      <article class="ac-card" onclick="openAcademyDevPlans()">
+        <h2>Youth Development</h2>
+        <p class="ac-card-kicker">Academy Level <span id="acHubLevel" style="color:#5ad6e6;">1</span></p>
+        <div class="ac-hub-devgrid">
+          <div class="ac-hub-devtile"><span class="ac-hub-devnum" id="acHubSquadSize">0</span><span>Youth Players</span></div>
+          <div class="ac-hub-devtile"><span class="ac-hub-devnum" id="acHubAvgPot">—</span><span>Avg Potential</span></div>
+        </div>
+        <div class="ac-hub-plans" id="acHubPlans">—</div>
+      </article>
+    </div>
+    <button class="ac-enter-btn" id="acTourBtn" onclick="enterYouthTournamentUI()">Enter Tournament</button>
+  </div>
+
+  <!-- ═══ YOUTH SQUAD (ref: Youth Squad layout) ═══ -->
+  <div class="academy-view" id="academySquadView">
+    <div class="yth-layout">
+      <div class="yth-list-panel">
+        <div class="yth-head">
+          <span class="yth-h-pos">Pos</span>
+          <span class="yth-h-name">Name</span>
+          <span class="yth-h-age">Age</span>
+          <span class="yth-h-ovr">OVR</span>
+          <span class="yth-h-pot">Potential</span>
+          <span class="yth-h-plan">Plan</span>
+        </div>
+        <div class="yth-list" id="acSqTableBody"></div>
+      </div>
+      <div class="yth-detail">
+        <div class="yth-portrait" id="acSqPortrait" aria-hidden="true"></div>
+        <div class="yth-empty" id="acSqEmpty">Select a youth player</div>
+        <div class="yth-info" id="acSqInfo">
+          <div class="yth-ovr-col">
+            <span class="yth-ovr" id="acSqOvr">--</span>
+          </div>
+          <div class="yth-name-col">
+            <span class="yth-pos" id="acSqPos">--</span>
+            <div class="yth-name-line">
+              <span class="yth-flag" id="acSqFlag"></span>
+              <span class="yth-name" id="acSqName">--</span>
+            </div>
+            <div class="yth-potline"><span class="yth-pot-arrow">↗</span><span id="acSqPot">--</span></div>
+          </div>
+          <div class="yth-meta">
+            <div class="yth-meta-item"><span class="yth-meta-lbl">Age</span><span class="yth-meta-val" id="acSqAge">--</span></div>
+            <div class="yth-meta-item"><span class="yth-meta-lbl">Nationality/Region</span><span class="yth-meta-val" id="acSqNat">--</span></div>
+            <div class="yth-meta-item"><span class="yth-meta-lbl">Development Plan</span><span class="yth-meta-val" id="acSqPlan">--</span></div>
+          </div>
+          <div class="yth-attrs" id="acSqAttrs"></div>
+          <div class="yth-foot">
+            <span id="acSqJoined" class="yth-foot-lbl">--</span>
+            <span id="acSqXpVal" class="yth-foot-val">0 / 100 XP</span>
+            <button class="yth-plan-btn" id="acSqPlanBtn" onclick="cycleYouthDevPlanFromSquad()">Change Plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ DEVELOPMENT PLANS (ref: Academy_Devlopmentplans.jpg) ═══ -->
+  <div class="academy-view" id="academyDevView">
+    <div class="ac-dv-layout">
+      <div class="sh-list-panel ac-panel ac-dv-list">
+        <div class="sh-table-head">
+          <span class="sh-col sh-col-pos">Pos</span>
+          <span class="sh-col sh-col-name">Name</span>
+          <span class="sh-col" style="flex:1;text-align:right;">Plan</span>
+        </div>
+        <div class="sh-table-body" id="acDvList"></div>
+      </div>
+      <div class="ac-dv-main ac-panel" id="acDvPanel"><div class="ac-empty">Select a youth player</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ YOUTH STAFF (ref: academy_youthscout.jpg) ═══ -->
+  <div class="academy-view" id="academyStaffView">
+    <div class="ac-st-scroll">
+      <div class="ac-st-hire ac-panel">
+        <div class="ac-st-head">
+          <div class="ac-st-title">HIRE YOUTH<br>SCOUT</div>
+          <div class="ac-st-note">A more experienced scout will find a larger number of players.</div>
+          <div class="ac-st-note">A scout with better judgement will find higher quality players.</div>
+          <div class="ac-st-budget"><span class="ac-st-bl">Transfer Budget</span><span class="ac-st-bv" id="acStBudget">—</span></div>
+        </div>
+        <div class="ac-st-cols"><span>Scout Name</span><span>Experience</span><span>Judgement</span><span>Network Cost</span></div>
+        <div id="acStTable"></div>
+        <button class="ac-st-hirebtn" id="acStHireBtn" onclick="hireYouthScoutUI()">SELECT A SCOUT</button>
+      </div>
+      <div class="ac-st-section"><div class="ac-st-sectitle">Youth Staff</div><div id="acStStaff"></div></div>
+      <div class="ac-st-section"><div class="ac-st-sectitle">Recent Finds</div><div id="acStHistory"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ LEGACY TRAINING (hidden — kept so training.js bindings stay intact) ═══════════════════ -->
+<div id="legacyTrainingScreen" class="screen" style="display:none;">
+
+  <!-- Floating header: back + title + TP — no box -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px 0;flex-shrink:0;">
+    <span style="font-family:'Arial Black',Arial,sans-serif;font-size:11px;font-weight:900;color:#f0f4ff;text-shadow:0 2px 8px rgba(0,0,0,0.85);" id="trClubName">TRAINING</span>
+    <span style="font-family:'Arial Black',Arial,sans-serif;font-size:11px;font-weight:900;color:#e8a020;text-shadow:0 2px 8px rgba(0,0,0,0.85);" id="trPoints">100 TP</span>
+  </div>
+
+  <!-- Two square boxes centred on screen -->
+  <div class="tr-twin-wrap">
+
+    <!-- LEFT BOX: Player selector with arrows -->
+    <div class="tr-square-box">
+      <div style="font-size:7px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(160,175,205,0.4);margin-bottom:6px;text-align:center;">PLAYER</div>
+
+      <!-- Arrow + player display + arrow -->
+      <div class="tr-carousel">
+        <button class="tr-arrow" onclick="trCyclePlayer(-1)">&#8249;</button>
+        <div class="tr-carousel-card">
+          <div class="tr-car-ovr" id="trCarOvr">--</div>
+          <div class="tr-car-name" id="trCarName">No Player</div>
+          <div class="tr-car-pos" id="trCarPos">--</div>
+          <div class="tr-car-count" id="trCarCount"></div>
+        </div>
+        <button class="tr-arrow" onclick="trCyclePlayer(1)">&#8250;</button>
+      </div>
+
+      <!-- Player stats inside left box -->
+      <div class="tr-car-stats" id="trCarStats">
+        <div class="tr-car-stat-row">
+          <div class="tr-car-stat"><span class="tr-cs-lbl">PAC</span><div class="tr-cs-bar"><div class="tr-cs-fill" id="tr-bar-pac"></div></div><span class="tr-cs-val" id="tr-val-pac">--</span></div>
+          <div class="tr-car-stat"><span class="tr-cs-lbl">SHO</span><div class="tr-cs-bar"><div class="tr-cs-fill" id="tr-bar-sho"></div></div><span class="tr-cs-val" id="tr-val-sho">--</span></div>
+        </div>
+        <div class="tr-car-stat-row">
+          <div class="tr-car-stat"><span class="tr-cs-lbl">PAS</span><div class="tr-cs-bar"><div class="tr-cs-fill" id="tr-bar-pas"></div></div><span class="tr-cs-val" id="tr-val-pas">--</span></div>
+          <div class="tr-car-stat"><span class="tr-cs-lbl">DRI</span><div class="tr-cs-bar"><div class="tr-cs-fill" id="tr-bar-dri"></div></div><span class="tr-cs-val" id="tr-val-dri">--</span></div>
+        </div>
+        <div class="tr-car-stat-row">
+          <div class="tr-car-stat"><span class="tr-cs-lbl">DEF</span><div class="tr-cs-bar"><div class="tr-cs-fill" id="tr-bar-def"></div></div><span class="tr-cs-val" id="tr-val-def">--</span></div>
+          <div class="tr-car-stat"><span class="tr-cs-lbl">PHY</span><div class="tr-cs-bar"><div class="tr-cs-fill" id="tr-bar-phy"></div></div><span class="tr-cs-val" id="tr-val-phy">--</span></div>
+        </div>
+        <div class="tr-car-condition">
+          <div class="tr-cc-item"><span class="tr-cs-lbl">FIT</span><span class="tr-cs-val" id="trFitness" style="color:#0ea872;">--</span></div>
+          <div class="tr-cc-item"><span class="tr-cs-lbl">MOOD</span><span class="tr-cs-val" id="trMorale" style="color:#60a5fa;">--</span></div>
+        </div>
+        <div class="tr-car-xp">
+          <div class="tr-xp-bar-track"><div class="tr-xp-bar-fill" id="trXpFill"></div></div>
+          <span class="tr-cs-val" id="trXpVal" style="color:#e8a020;">0 XP</span>
+        </div>
+        <div id="trInjury" class="tr-inj-badge" style="display:none;"></div>
+      </div>
+      <div id="trCarEmpty" class="tr-car-empty">Tap arrow to pick player</div>
+    </div>
+
+    <!-- RIGHT BOX: Training actions -->
+    <div class="tr-square-box">
+      <!-- Floating tab labels inside box -->
+      <div class="tr-action-tabs">
+        <span class="tr-tab active" onclick="switchTrTab('drills');unifiedSub('academy','drills','Drills')">Drills</span>
+        <span class="tr-tab" onclick="switchTrTab('rest');unifiedSub('academy','rest','Rest')">Recovery</span>
+        <span class="tr-tab" onclick="switchTrTab('focus');unifiedSub('academy','focus','Focus')">Focus</span>
+      </div>
+
+      <!-- Drills -->
+      <div class="tr-tab-content show" id="trTabDrills">
+        <div class="tr-action-grid">
+          <div class="tr-action-tile" onclick="runDrill('pac')"><div class="tr-at-name">Sprint</div><div class="tr-at-desc">PAC +1~3</div><div class="tr-at-cost">10 TP</div></div>
+          <div class="tr-action-tile" onclick="runDrill('sho')"><div class="tr-at-name">Shooting</div><div class="tr-at-desc">SHO +1~3</div><div class="tr-at-cost">10 TP</div></div>
+          <div class="tr-action-tile" onclick="runDrill('pas')"><div class="tr-at-name">Passing</div><div class="tr-at-desc">PAS +1~3</div><div class="tr-at-cost">10 TP</div></div>
+          <div class="tr-action-tile" onclick="runDrill('dri')"><div class="tr-at-name">Dribbling</div><div class="tr-at-desc">DRI +1~3</div><div class="tr-at-cost">10 TP</div></div>
+          <div class="tr-action-tile" onclick="runDrill('def')"><div class="tr-at-name">Defending</div><div class="tr-at-desc">DEF +1~3</div><div class="tr-at-cost">10 TP</div></div>
+          <div class="tr-action-tile" onclick="runDrill('phy')"><div class="tr-at-name">Gym</div><div class="tr-at-desc">PHY +1~3</div><div class="tr-at-cost">10 TP</div></div>
+          <div class="tr-action-tile tr-at-special" onclick="runDrill('all')" style="grid-column:span 2;"><div class="tr-at-name">Intensive Camp</div><div class="tr-at-desc">ALL stats +1</div><div class="tr-at-cost">40 TP</div></div>
+        </div>
+        <div class="tr-result" id="trResult"></div>
+      </div>
+
+      <!-- Recovery -->
+      <div class="tr-tab-content" id="trTabRest">
+        <div class="tr-action-grid">
+          <div class="tr-action-tile" onclick="runRecovery('rest')"><div class="tr-at-name">Rest Day</div><div class="tr-at-desc">Fitness +20%</div><div class="tr-at-cost">5 TP</div></div>
+          <div class="tr-action-tile" onclick="runRecovery('physio')"><div class="tr-at-name">Physio</div><div class="tr-at-desc">Fitness +30%</div><div class="tr-at-cost">15 TP</div></div>
+          <div class="tr-action-tile" onclick="runRecovery('mental')"><div class="tr-at-name">Mental</div><div class="tr-at-desc">Morale boost</div><div class="tr-at-cost">10 TP</div></div>
+          <div class="tr-action-tile tr-at-red" onclick="runRecovery('clearinjury')"><div class="tr-at-name">Medical</div><div class="tr-at-desc">Clear injury</div><div class="tr-at-cost">30 TP</div></div>
+          <div class="tr-action-tile tr-at-special" onclick="runRecovery('fullrecover')" style="grid-column:span 2;"><div class="tr-at-name">Full Recovery Camp</div><div class="tr-at-desc">Fitness 100%, morale max</div><div class="tr-at-cost">50 TP</div></div>
+        </div>
+        <div class="tr-result" id="trResult2"></div>
+      </div>
+
+      <!-- Focus -->
+      <div class="tr-tab-content" id="trTabFocus">
+        <div class="tr-action-grid">
+          <div class="tr-action-tile" onclick="runFocus('attack')"><div class="tr-at-name">Attack</div><div class="tr-at-desc">PAC/SHO/DRI +1</div><div class="tr-at-cost">25 TP</div></div>
+          <div class="tr-action-tile" onclick="runFocus('defense')"><div class="tr-at-name">Defense</div><div class="tr-at-desc">DEF/PHY/PAS +1</div><div class="tr-at-cost">25 TP</div></div>
+          <div class="tr-action-tile tr-at-special" onclick="runFocus('superstar')" style="grid-column:span 2;"><div class="tr-at-name">Superstar Program</div><div class="tr-at-desc">Best stat +3</div><div class="tr-at-cost">60 TP</div></div>
+          <div class="tr-action-tile tr-at-red" onclick="runFocus('retire')" style="grid-column:span 2;"><div class="tr-at-name">Loan Out Player</div><div class="tr-at-desc">Send on loan</div><div class="tr-at-cost">0 TP</div></div>
+        </div>
+        <div class="tr-result" id="trResult3"></div>
+      </div>
+
+    </div><!-- /right box -->
+
+  </div><!-- /tr-twin-wrap -->
+
+  <!-- Hidden legacy IDs so training.js doesn't break -->
+  <div style="display:none;">
+    <div id="trPlayerList"></div>
+    <div id="trStatsEmpty"></div>
+    <div id="trStatsCard"></div>
+    <div id="trOvr"></div>
+    <div id="trName"></div>
+    <div id="trPos"></div>
+    <div id="trSelectedPlayer"></div>
+    <div id="trSelectedPlayer2"></div>
+    <div id="trSelectedPlayer3"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ PRE MATCH — MATCH ENGINE (ref: matchengine.png) ═══════════════════ -->
+<div id="preMatchScreen" class="screen me-screen">
+  <div class="me-stage" aria-hidden="true"><i class="me-stage-l"></i><i class="me-stage-r"></i><b></b></div>
+  <header class="me-header">
+    <div class="me-day" id="pmDayLabel">MATCHDAY 1</div>
+    <div class="me-comp"><span class="me-comp-name" id="meCompName">LALIGA</span><span class="me-comp-badge" id="meCompBadge">EA</span></div>
+    <div class="me-round" id="pmMatchdayBadge">ROUND 1</div>
+  </header>
+  <div class="me-info">
+    <div class="me-team-block">
+      <span class="me-crest" id="pmHomeLogo"></span>
+      <span class="me-team-name" id="pmHomeName">HOME</span>
+      <span class="me-team-meta" id="pmHomeOvr">OVR --</span>
+    </div>
+    <div class="me-kickoff" id="meKickoff">9:00 PM</div>
+    <div class="me-team-block right">
+      <span class="me-crest" id="pmAwayLogo"></span>
+      <span class="me-team-name" id="pmAwayName">AWAY</span>
+      <span class="me-team-meta" id="pmAwayOvr">OVR --</span>
+    </div>
+  </div>
+  <div class="me-details">
+    <span id="meStadium">Stadium</span><i>|</i><span id="meDate">01 January 2026</span><i>|</i><span id="meReferee">Referee</span>
+  </div>
+  <div class="me-subdetails" id="meMeta">Semi-Pro &nbsp;|&nbsp; 4 minutes &nbsp;|&nbsp; Overcast</div>
+  <div class="me-pitch-wrap">
+    <div class="me-pitch" id="mePitch">
+      <div class="me-pitch-xi" id="mePitchXI"></div>
+      <div class="me-pitch-tag"><span class="me-counter-icon">C</span><span>Counter Attack</span></div>
+    </div>
+  </div>
+  <div class="me-team-shortcut" onclick="homeTap('teamManagement')"><span class="me-tm-icon">1</span> Team Management</div>
+  <div class="me-actions" id="meActions">
+    <button class="me-act is-selected" data-me-act="play" onclick="meMatchAction(this,'play')"><span>Play Match</span></button>
+    <button class="me-act" data-me-act="tactical" onclick="meMatchAction(this,'tactical')"><span>Tactical View</span></button>
+    <button class="me-act" data-me-act="highlights" onclick="meMatchAction(this,'highlights')"><span>Play Highlights</span></button>
+    <button class="me-act" data-me-act="customise" onclick="meMatchAction(this,'customise')"><span>Customise</span></button>
+  </div>
+  <div class="me-footer">
+    <span><kbd>↩</kbd> Advance</span><span><kbd>Esc</kbd> Back</span><span><kbd>S</kbd> Change Vision</span>
+    <span class="me-brand">Enhanced by <b>TransferRoom</b></span>
+  </div>
+  <span id="pmComp" style="display:none">League</span>
+  <span id="pmCompLabel" style="display:none">League</span>
+  <span id="pmStadium" style="display:none">Stadium</span>
+  <button id="pmNextBtn" style="display:none"></button>
+</div>
+
+<!-- ═══════════════════ LINEUP ═══════════════════ -->
+<div id="lineupScreen" class="screen">
+  <!-- Floating header text — no box -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="ftext-btn" onclick="showScreen('preMatchScreen')">&larr; Back</span>
+      <span class="ftext-title" style="font-size:12px;">LINEUP</span>
+    </div>
+    <span class="ftext-sub" style="font-size:9px;" id="luMatchLabel">Matchday 1</span>
+  </div>
+  <div class="lu-body">
+    <div class="lu-pitch-area">
+      <!-- Pitch is its own separate solid panel -->
+      <div class="lu-pitch panel" id="luPitch"></div>
+      <!-- Substitutes is its own separate solid panel -->
+      <div class="lu-subs panel">
+        <div class="lu-subs-label">Substitutes</div>
+        <div class="lu-subs-row" id="luSubsRow"></div>
+      </div>
+      <div class="lu-start-wrap">
+        <button class="lu-start-btn" id="luStartBtn">START MATCH</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ HALFTIME ═══════════════════ -->
+<div id="halftimeScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-logo">HALF TIME</div>
+    <div class="tb-label" id="htMatchLabel">Matchday 1</div>
+  </div>
+  <div class="ht-body">
+    <div class="ht-score-card">
+      <div class="ht-badge">HALF TIME</div>
+      <div class="ht-score" id="htScore">0 - 0</div>
+      <div class="ht-teams">
+        <span id="htHomeName">Home</span>
+        <span id="htAwayName">Away</span>
+      </div>
+    </div>
+    <div class="ht-actions">
+      <button class="ht-btn ht-btn-lineup" id="htLineupBtn">&#128101; CHANGE LINEUP</button>
+      <button class="ht-btn ht-btn-proceed" id="htProceedBtn">2ND HALF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ FULLTIME ═══════════════════ -->
+<div id="fulltimeScreen" class="screen" style="align-items:center;justify-content:center;">
+
+  <!-- Everything fits in ONE compact solid panel, not full screen -->
+  <div class="panel ft-compact-panel">
+
+    <!-- Score header inside the panel -->
+    <div class="ft-scorebar">
+      <div class="ft-team-block">
+        <div class="ft-team-name" id="ftHomeName">Home</div>
+        <div class="ft-team-score" id="ftHomeScore">0</div>
+        <div class="ft-status" id="ftResult">--</div>
+      </div>
+      <div class="ft-score-sep"></div>
+      <div class="ft-team-block">
+        <div class="ft-team-name" id="ftAwayName">Away</div>
+        <div class="ft-team-score" id="ftAwayScore">0</div>
+        <div class="ft-status">FULL TIME</div>
+      </div>
+    </div>
+
+    <!-- Timeline pane -->
+    <div class="ft-timeline" id="ftTabTimeline" style="display:block;"><div id="ftTimeline"></div></div>
+
+    <div class="ft-bottom">
+      <button class="ft-btn ft-btn-home" onclick="showScreen('homeScreen')">Back</button>
+      <button class="ft-btn ft-btn-next" id="ftNextBtn">NEXT MATCH</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LEAGUE TABLE ═══════════════════ -->
+<div id="leagueTableScreen" class="screen">
+  <div class="ftext-row" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span class="ftext-title" style="font-size:12px;" id="ltLeagueName">League Table</span>
+    </div>
+    <span class="ftext-sub" style="font-size:9px;" id="ltSeason">Season 2026</span>
+  </div>
+  
+  <!-- Floating sub-tabs: Standings / Player Stats -->
+  <div class="section-tab-rail" id="ltTabRail">
+    <span id="ltTabStandingsBtn" class="is-active" onclick="switchLtTab('standings')">Standings</span>
+    <span id="ltTabStatsBtn" onclick="switchLtTab('stats')">Player Stats</span>
+  </div>
+
+  <div class="lt-body panel" id="ltTabStandings" style="margin:0 7px 7px;flex:1;display:flex;">
+    <div class="lt-table-hdr">
+      <div class="lt-col-pos">#</div>
+      <div class="lt-col-name">Club</div>
+      <div class="lt-col-stat">P</div>
+      <div class="lt-col-stat">W</div>
+      <div class="lt-col-stat">D</div>
+      <div class="lt-col-stat">L</div>
+      <div class="lt-col-stat">GD</div>
+      <div class="lt-pts">Pts</div>
+      <div style="width:52px;flex-shrink:0;font-size:9px;">Form</div>
+    </div>
+    <div class="lt-rows" id="ltRows"></div>
+  </div>
+
+  <div class="lt-body panel" id="ltTabStats" style="margin:0 7px 7px;flex:1;display:none;flex-direction:row;gap:12px;padding:10px;overflow:hidden;">
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:rgba(130,150,185,0.4);margin-bottom:8px;padding-left:4px;">TOP SCORERS</div>
+      <div id="ltScorersList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;"></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+      <div style="font-size:9px;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:rgba(130,150,185,0.4);margin-bottom:8px;padding-left:4px;">TOP ASSISTS</div>
+      <div id="ltAssistersList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TRANSFER MARKET ═══════════════════ -->
+<div id="transferScreen" class="screen career-section-screen">
+  <div class="career-section-topbar">
+    <span class="career-section-name">Transfers</span>
+    <span class="career-section-meta">GLOBAL TRANSFER NETWORK</span>
+  </div>
+  <div class="career-card-view" id="transferCardView">
+    <div class="career-card-rail" aria-label="Transfer options">
+      <article class="career-menu-card is-selected" onclick="showTransferWorkspace('hub')"><h2>Scout Report</h2><p class="career-card-kicker">First Team Quality</p><div class="transfer-list-preview"><span>+ Player report <b>?</b></span><span>+ Player report <b>?</b></span><span>+ Player report <b>?</b></span></div></article>
+      <article class="career-menu-card" onclick="showTransferWorkspace('scouting')"><h2>Scouts</h2><p class="career-card-kicker">Scouting Network</p><div class="career-card-symbol">★★★★★</div><strong>Explore active missions</strong></article>
+       <article class="career-menu-card" onclick="showTransferWorkspace('search')"><h2>Search Players</h2><p class="career-card-kicker">Global Player Search</p><div class="career-card-symbol career-search-symbol"></div><p>Find a player to buy, loan or scout.</p></article>
+      <article class="career-menu-card" onclick="showTransferWorkspace('hub')"><h2>Transfer Hub</h2><p class="career-card-kicker">Available Players</p><div class="career-card-symbol">⇄</div><p>Browse targets and begin negotiations.</p></article>
+      <article class="career-menu-card" onclick="showTransferWorkspace('shortlist')"><h2>Shortlist</h2><p class="career-card-kicker">Saved Targets</p><div class="career-card-symbol">☆</div><p>Review players selected for future moves.</p></article>
+      <article class="career-menu-card" onclick="showTransferWorkspace('sent')"><h2>Sent Offers</h2><p class="career-card-kicker">Active Negotiations</p><div class="career-card-symbol">↗</div><p>Track bids sent to other clubs.</p></article>
+      <article class="career-menu-card" onclick="showTransferWorkspace('received')"><h2>Received Offers</h2><p class="career-card-kicker">Incoming Bids</p><div class="career-card-symbol">↙</div><p>Review offers for your players.</p></article>
+      <article class="career-menu-card" onclick="showTransferWorkspace('listed')"><h2>Listed Players</h2><p class="career-card-kicker">For Sale</p><div class="career-card-symbol">☷</div><p>Manage players currently on the market.</p></article>
+    </div>
+    <div class="career-card-action">Swipe to explore transfer options</div>
+  </div>
+  <div class="career-detail-view" id="transferDetailView">
+
+
+  <!-- EA FC 26 transfer header -->
+  <div class="fc26-tr-topbar">
+    <div class="fc26-tr-topbar-left">
+      <span class="fc26-tm-title">Transfer Hub</span>
+    </div>
+    <div class="fc26-tr-budget-chip">
+      <span class="fc26-tr-budget-lbl">Budget</span>
+      <span class="fc26-tr-budget-val" id="trBudgetDisplay">--</span>
+    </div>
+  </div>
+
+  <!-- Floating sub-tab labels -->
+  <div class="fc26-tr-tabs-row">
+    <span class="fc26-tr-tab fc26-tr-tab-active" id="tmTab-hub"        onclick="switchTmTab('hub')">Transfer Hub</span>
+    <span class="fc26-tr-tab"        id="tmTab-scouting"  onclick="switchTmTab('scouting')">Scouting</span>
+    <span class="fc26-tr-tab"        id="tmTab-shortlist"  onclick="switchTmTab('shortlist')">Shortlist</span>
+    <span class="fc26-tr-tab"        id="tmTab-sent"       onclick="switchTmTab('sent')">Sent Offers</span>
+    <span class="fc26-tr-tab"        id="tmTab-received"   onclick="switchTmTab('received')">Received</span>
+    <span class="fc26-tr-tab"        id="tmTab-listed"     onclick="switchTmTab('listed')">Listed</span>
+  </div>
+
+  <!-- Tab content area -->
+  <div class="tm-body">
+
+    <!-- ── SCOUTING PANE ── -->
+    <div class="tm-pane" id="tmPane-scouting" style="display:none;">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Active Scouts</div>
+          <div class="tm-player-list" id="tmScoutList">
+            <div class="tm-empty-state">No scouts assigned.</div>
+          </div>
+        </div>
+        <div class="tm-info-col" id="tmScoutInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a scout to assign a mission</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TRANSFER HUB ── -->
+    <div class="tm-pane" id="tmPane-hub">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Players Available</div>
+          <div class="tm-player-list" id="tmHubList"></div>
+        </div>
+        <div class="tm-info-col" id="tmHubInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a player</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SHORTLIST ── -->
+    <div class="tm-pane" id="tmPane-shortlist" style="display:none;">
+      <div class="tm-search-wrap">
+        <input class="tm-search" id="tmSearchInput" type="text" placeholder="Search player..." oninput="tmSearchPlayers(this.value)">
+      </div>
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Shortlisted Players</div>
+          <div class="tm-player-list" id="tmShortlistList"></div>
+        </div>
+        <div class="tm-info-col" id="tmShortlistInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a player</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SENT OFFERS ── -->
+    <div class="tm-pane" id="tmPane-sent" style="display:none;">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Sent Bids</div>
+          <div class="tm-player-list" id="tmSentList">
+            <div class="tm-empty-state">No bids sent yet</div>
+          </div>
+        </div>
+        <div class="tm-info-col" id="tmSentInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a bid</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RECEIVED OFFERS ── -->
+    <div class="tm-pane" id="tmPane-received" style="display:none;">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Incoming Bids</div>
+          <div class="tm-player-list" id="tmReceivedList">
+            <div class="tm-empty-state">No offers received yet</div>
+          </div>
+        </div>
+        <div class="tm-info-col" id="tmReceivedInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select an offer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TRANSFER LISTED ── -->
+    <div class="tm-pane" id="tmPane-listed" style="display:none;">
+      <div class="tm-split">
+        <div class="tm-list-col">
+          <div class="tm-list-label">Your Listed Players</div>
+          <div class="tm-player-list" id="tmListedList">
+            <div class="tm-empty-state">No players listed yet</div>
+          </div>
+        </div>
+        <div class="tm-info-col" id="tmListedInfo">
+          <div class="tm-info-empty">
+            <div class="tm-info-empty-lbl">Select a player</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ACTIVE NEGOTIATIONS (five-tab workspace, rendered by transfers.js) ── -->
+    <div class="tm-pane ng-pane" id="tmPane-negotiations" style="display:none;"></div>
+
+  </div>
+
+  <!-- EA FC 26 NEW TRANSFERS bottom strip -->
+  <div class="fc26-tr-new-strip">
+    <span class="fc26-tr-new-label">NEW TRANSFERS</span>
+  </div>
+
+  </div>
+</div>
+
+<script>
+function showSquadWorkspace(){
+  document.getElementById('squadCardView').style.display='none';
+  document.getElementById('squadDetailView').classList.add('is-open');
+}
+function showSquadCards(){
+  document.getElementById('squadDetailView').classList.remove('is-open');
+  document.getElementById('squadCardView').style.display='flex';
+}
+function showTransferWorkspace(tab){
+  document.getElementById('transferCardView').style.display='none';
+  document.getElementById('transferDetailView').classList.add('is-open');
+  if(typeof switchTmTab==='function') switchTmTab(tab || 'hub');
+}
+function showTransferCards(){
+  document.getElementById('transferDetailView').classList.remove('is-open');
+  document.getElementById('transferCardView').style.display='flex';
+}
+document.addEventListener('click',function(event){
+  const card=event.target.closest('.career-menu-card');
+  if(!card) return;
+  const rail=card.parentElement;
+  rail.querySelectorAll('.career-menu-card').forEach(function(item){item.classList.remove('is-selected')});
+  card.classList.add('is-selected');
+});
+</script>
+
+<!-- ═══════════════════ SCRIPTS (load order matters) ═══════════════════ -->
+
+<!-- BID POPUP OVERLAY -->
+<div id="bidPopup" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);justify-content:center;align-items:center;">
+  <div style="background:#141820;border:1px solid rgba(59,130,246,0.25);border-radius:18px;padding:20px;width:75vw;max-width:340px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,0.8);">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:13px;font-weight:900;font-family:Arial Black,Arial,sans-serif;color:#eef2ff;" id="bidPopupTitle">Send Bid</div>
+      <div onclick="closeBidPopup()" style="font-size:18px;color:rgba(130,150,185,0.4);cursor:pointer;padding:2px 6px;">✕</div>
+    </div>
+    <div style="font-size:10px;color:rgba(130,150,185,0.5);" id="bidPopupSub">Player · Club</div>
+      <div id="bidPopupBudget" style="font-size:10px;color:#bef264;font-weight:800;"></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:9px;">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);">Market Value</div>
+      <div style="font-size:12px;font-weight:900;font-family:Arial Black,Arial,sans-serif;color:#10b981;" id="bidPopupMV">--</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,0.03);border-radius:9px;">
+      <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);">Release Clause</div>
+      <div style="font-size:12px;font-weight:900;font-family:Arial Black,Arial,sans-serif;color:#f59e0b;" id="bidPopupRC">--</div>
+    </div>
+    <!-- Bid amount input -->
+    <div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);margin-bottom:5px;">Your Bid (EUR)</div>
+      <input id="bidAmountInput" type="number" placeholder="e.g. 50000000" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(59,130,246,0.25);border-radius:10px;padding:8px 12px;font-size:12px;color:#eef2ff;outline:none;font-family:Arial,sans-serif;">
+    </div>
+    <!-- Player swap toggle -->
+    <div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(130,150,185,0.4);margin-bottom:5px;">Include Player Swap?</div>
+      <div id="bidSwapList" style="display:flex;flex-direction:column;gap:3px;max-height:80px;overflow-y:auto;"></div>
+    </div>
+    <!-- Buttons -->
+    <div style="display:flex;gap:8px;">
+      <button onclick="closeBidPopup()" style="flex:1;padding:9px;border-radius:9px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:rgba(130,150,185,0.6);font-size:11px;font-weight:700;cursor:pointer;">Cancel</button>
+      <button onclick="confirmBid()" style="flex:2;padding:9px;border-radius:9px;background:linear-gradient(135deg,#10b981,#34d399);border:none;color:#fff;font-size:11px;font-weight:900;cursor:pointer;font-family:Arial Black,Arial,sans-serif;">Send Bid</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TRANSFER NEGOTIATION (ref: buying.png) ═══════════════════ -->
+<div id="negotiationScreen" class="neg-screen" style="display:none;position:fixed;inset:0;z-index:520;flex-direction:column;">
+  <header class="neg-topnav">
+    <span class="neg-back" onclick="closeNegotiation()">&#8592; Back</span>
+    <span class="neg-nav-title" id="negNavTitle">TRANSFER NEGOTIATION</span>
+    <span class="neg-nav-right"><span class="neg-nav-kind" id="negNavKind">BUYING</span><span class="neg-nav-status" id="negStatus">In Progress</span></span>
+  </header>
+
+  <div class="neg-stage">
+    <!-- LEFT — player, context actions, budget -->
+    <section class="neg-left">
+      <div class="neg-player" id="negPlayerName">PLAYER</div>
+      <div class="neg-player-meta" id="negPlayerMeta">Position · Age · Club</div>
+      <div class="neg-player-sub" id="negPlayerSub">Selling club</div>
+      <div class="neg-actions" id="negActions"></div>
+      <div class="neg-statusnote" id="negStatusNote"></div>
+      <div class="neg-budget">
+        <span class="neg-budget-lbl">Potential Budget After Deal</span>
+        <div class="neg-budget-row"><b id="negBudgetAfter">--</b><span id="negBudgetDelta"></span></div>
+      </div>
+    </section>
+
+    <!-- RIGHT — club shield, offer, clauses, status -->
+    <section class="neg-right">
+      <div class="inq-scout-tip" id="inq-scout-tip"><b>Scout Recommends</b><span>We do not know enough about this player to suggest how much to offer.</span></div>
+      <div class="neg-shield-wrap">
+        <div class="neg-shield"><div class="neg-crest-box" id="negCrest"></div></div>
+        <div class="neg-offer-lbl">Transfer Offer</div>
+        <div class="neg-offer" id="negOffer">--</div>
+      </div>
+      <div class="neg-clubplate" id="negClubName">CLUB</div>
+      <div class="neg-clause-list">
+        <div class="neg-clause"><span>Achievement Bonus</span><b id="negBonus">NONE</b></div>
+        <div class="neg-clause"><span>Other Clauses</span><b id="negClauses">NONE</b></div>
+        <div class="neg-clause"><span>Exchange Player</span><b id="negExchange">NONE</b></div>
+      </div>
+      <div class="neg-ongoing" id="negOngoing">NEGOTIATION ONGOING</div>
+      <div class="neg-asking">Club valuation <b id="negAsk">--</b></div>
+    </section>
+  </div>
+
+  <div class="neg-footer">
+    <span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Back</span>
+    <span class="me-brand">Enhanced by <b>TransferRoom</b></span>
+  </div>
+
+  <!-- hidden compatibility layer for the existing negotiation engine -->
+  <div style="display:none">
+    <div id="negHistory"></div>
+    <div id="negPlayerCard"></div>
+    <div id="negInputLabel">Your Counter Offer (EUR)</div>
+    <input id="negOfferInput" type="number">
+    <div id="negSwapSection"></div>
+    <div id="negSwapList"></div>
+    <button id="negCounterBtn"></button>
+    <button id="negAcceptBtn"></button>
+    <button id="negWalkBtn"></button>
+    <span id="negTitle"></span>
+  </div>
+</div>
+
+<!-- ═══════════════════ PLAYER INSPECTION (ref: inspect.png) ═══════════════════ -->
+<div id="playerInspectScreen" class="ins-screen">
+  <header class="ins-topnav">
+    <span class="ins-back" onclick="closePlayerInspect()">&#8592; Back</span>
+    <span class="ins-nav-title">PLAYER INSPECTION</span>
+    <span class="ins-nav-note">TRANSFER ROOM</span>
+  </header>
+  <div class="ins-wrap">
+    <section class="ins-left">
+      <div class="ins-first" id="insFirstName">PLAYER</div>
+      <div class="ins-last" id="insLastName">NAME</div>
+      <div class="ins-statusnote" id="insStatusNote"></div>
+      <div class="ins-actions" id="insActions"></div>
+    </section>
+    <section class="ins-right">
+      <div class="ins-card">
+        <div class="ins-shield">
+          <div class="ins-photo" id="insPhoto"></div>
+          <div class="ins-ovr" id="insOvr">--</div>
+        </div>
+        <div class="ins-valueplate">
+          <div class="ins-value-lbl">Value (xTV)</div>
+          <div class="ins-value" id="insValue">--</div>
+        </div>
+        <div class="ins-meta">
+          <div class="ins-meta-head">
+            <span id="insCrest" class="ins-crest"></span>
+            <div class="ins-meta-titles"><span class="ins-meta-lbl" id="insNat">NATION</span><span class="ins-meta-name" id="insName">PLAYER</span></div>
+            <span class="ins-pos" id="insPos">--</span>
+          </div>
+          <div class="ins-row"><span>Age</span><b id="insAge">--</b></div>
+          <div class="ins-row"><span>Nationality</span><b id="insNat2">--</b></div>
+          <div class="ins-row"><span>Club</span><b id="insClub">--</b></div>
+          <div class="ins-row"><span>Release Clause</span><b id="insClause">--</b></div>
+          <div class="ins-row"><span>Weak Foot</span><b id="insFoot">--</b></div>
+          <button class="ins-profile" onclick="insViewProfile()">View Player Profile</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="ins-footer">
+    <span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Back</span>
+    <span class="ins-brand">Enhanced by <b>TransferRoom</b></span>
+  </footer>
+</div>
+
+<!-- ═══════════════════ PLAYER INFO SCREEN ═══════════════════ -->
+<div id="playerInfoScreen">
+  <button class="pi-close-btn" onclick="closePlayerInfo()">&#10005; Close</button>
+
+  <div class="pi-cards-container">
+
+    <!-- ── Card 1: Player Info ── -->
+    <div class="pi-card pi-card-info">
+      <div class="pi-hero">
+        <div class="pi-ovr-badge" id="piOvr">--</div>
+        <div class="pi-hero-info">
+          <div class="pi-name" id="piName">--</div>
+          <div class="pi-pos-badge" id="piPos">--</div>
+          <div class="pi-club-line" id="piClub">--</div>
+        </div>
+      </div>
+      <div id="piInjuryBanner" class="pi-injury-banner" style="display:none;"></div>
+      <div class="pi-info-body" id="piInfoBody"></div>
+      <div class="pi-tab-btn-row" style="display:flex;gap:10px;">
+        <button class="pi-stats-btn" onclick="piShowStats()" style="flex:1;">Statistics</button>
+        <button id="piRestBtn" class="pi-stats-btn" onclick="togglePlayerRest()" style="flex:1;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);color:#60a5fa;">Rest Player</button>
+      </div>
+    </div>
+
+    <!-- ── Card 2: Statistics (hidden until tapped) ── -->
+    <div class="pi-card pi-card-stats">
+      <div class="pi-stats-header">
+        <button class="pi-back-btn" onclick="piHideStats()">&lsaquo; Info</button>
+        <div class="pi-stats-title" id="piStatsTitle">Attributes</div>
+      </div>
+      <div class="pi-stats-body" id="piStatsBody"></div>
+      <div class="pi-val-section" id="piValSection"></div>
+    </div>
+
+  </div><!-- /pi-cards-container -->
+</div>
+
+<!-- ═══════════════════ SQUAD SETTINGS SCREEN ═══════════════════ -->
+<div id="squadSettingsScreen" style="position:fixed;inset:0;z-index:850;display:none;flex-direction:column;overflow:hidden;">
+
+  <!-- Floating header text — no box -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <span class="ftext-btn" onclick="closeSquadSettings()">&larr; Back</span>
+    <span class="ftext-title" style="font-size:12px;">SQUAD SETTINGS</span>
+    <span style="width:40px;"></span>
+  </div>
+
+  <!-- Main content area — two SEPARATE solid panels, not joined -->
+  <div id="ssContent" style="flex:1;display:flex;overflow:hidden;padding:0 8px;gap:8px;">
+
+    <!-- ── Left panel: Formation Preview ── -->
+    <div class="panel" style="flex:1;overflow:hidden;">
+      <div style="font-size:7px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(160,175,205,0.35);padding:8px 11px 5px;flex-shrink:0;">PREVIEW</div>
+      <div id="ssPreviewLabel" style="font-family:'Arial Black',Arial,sans-serif;font-size:14px;font-weight:900;color:#f0f4ff;text-align:center;padding:3px 0 6px;flex-shrink:0;">4-3-3</div>
+      <div id="ssPreviewPitch" style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:6px 5px;gap:3px;overflow:hidden;"></div>
+    </div>
+
+    <!-- ── Right panel: Formation List ── -->
+    <div class="panel" style="flex:1;overflow:hidden;">
+      <div style="font-size:7px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(160,175,205,0.35);padding:8px 11px 5px;flex-shrink:0;">FORMATIONS</div>
+      <div id="ssFormationList" style="flex:1;overflow-y:auto;padding:4px 8px;display:flex;flex-direction:column;gap:4px;"></div>
+      <div style="padding:7px 8px;border-top:1px solid rgba(255,255,255,0.05);flex-shrink:0;">
+        <button id="ssSelectBtn" onclick="applySelectedFormation()" style="width:100%;padding:8px;border-radius:8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#c8d6f0;font-size:10px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;">Select Formation</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Roles panel (0.2.17: was a dead placeholder tab) -->
+  <div id="ssRoles" class="panel" style="display:none;flex:1;overflow-y:auto;margin:0 8px;padding:10px 12px;flex-direction:column;gap:6px;"></div>
+
+  <!-- Floating bottom tabs — plain text, no box -->
+  <div style="display:flex;justify-content:center;gap:26px;padding:9px 0 11px;flex-shrink:0;">
+    <span id="ssTab-lineups" onclick="switchSsTab('lineups')" style="font-family:'Arial Black',Arial,sans-serif;font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#c8d6f0;text-shadow:0 1px 6px rgba(0,0,0,0.85);cursor:pointer;">Lineups</span>
+    <span id="ssTab-roles" onclick="switchSsTab('roles')" style="font-family:'Arial Black',Arial,sans-serif;font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:rgba(160,175,205,0.4);text-shadow:0 1px 6px rgba(0,0,0,0.85);cursor:pointer;">Roles</span>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ OFFICE (club management hub) ═══════════════════ -->
+<div id="financesScreen" class="screen career-section-screen">
+
+  <!-- ═══ HUB (refs: office1.jpg / office2.jpg) ═══ -->
+  <div class="office-view is-open" id="officeHubView">
+    <div class="of-card-rail">
+      <article class="of-card" data-view="objectives" data-label="Objectives" onclick="openOfficeCard('objectives')">
+        <h2>Objectives</h2>
+        <div class="of-card-safe" id="ofHubObjBoard">Short Term</div>
+        <div class="of-card-big-count" id="ofHubObjCount">0/2</div>
+        <div class="of-card-sub">Short Term</div>
+      </article>
+      <article class="of-card" data-view="standings" data-label="Standings" onclick="openOfficeCard('standings')">
+        <h2>Standings</h2>
+        <div class="of-card-kicker" id="ofHubStdLeague">League</div>
+        <div class="of-mini-table" id="ofHubStandings"></div>
+      </article>
+      <article class="of-card" data-view="calendar" data-label="Calendar" onclick="openOfficeCard('calendar')">
+        <h2>Calendar</h2>
+        <div class="of-card-icon">📅</div>
+        <div class="of-next-wrap" id="ofHubNextFix"></div>
+        <div class="of-card-sub">View your team's upcoming schedule.</div>
+      </article>
+      <article class="of-card" data-view="finances" data-label="Finances" onclick="openOfficeCard('finances')">
+        <h2>Budget Overview</h2>
+        <div class="of-donut-wrap">
+          <svg class="of-donut" viewBox="0 0 42 42" id="ofHubDonut"></svg>
+          <div class="of-donut-center"><span class="of-donut-lbl">TOTAL</span><span class="of-donut-val" id="ofHubTotal">—</span><span class="of-donut-week" id="ofHubWeek">Week 1</span></div>
+        </div>
+        <div class="of-donut-legend">
+          <div><span class="lg g">Current Budget</span><span class="lgv" id="ofHubCurrent">—</span></div>
+          <div><span class="lg o">Spent This Season</span><span class="lgv" id="ofHubSpent">—</span></div>
+        </div>
+      </article>
+      <article class="of-card" data-view="career" data-label="My Career" onclick="openOfficeCard('career')">
+        <h2>My Career</h2>
+        <div class="of-card-icon">💼</div>
+        <div class="of-career-wrap" id="ofHubCareer"></div>
+      </article>
+    </div>
+  </div>
+
+  <!-- ═══ OBJECTIVES ═══ -->
+  <div class="office-view" id="officeObjectivesView">
+    <div class="of-scroll" id="ofObjList"></div>
+  </div>
+
+  <!-- ═══ STANDINGS (ref: large central competition table) ═══ -->
+  <div class="office-view" id="officeStandingsView">
+    <div class="of-standings-shell">
+      <div class="of-standings-panel">
+        <div class="of-std-top">
+          <button class="of-std-arrow" type="button" onclick="officeCycleCompetition(-1)" aria-label="Previous competition">‹</button>
+          <div class="of-std-comp">
+            <span class="of-std-logo" id="ofStdLogo">LL</span>
+            <span class="of-std-name" id="ofStdLeague">LALIGA</span>
+          </div>
+          <div class="of-std-season" id="ofStdSeason">2026/27</div>
+          <button class="of-std-arrow" type="button" onclick="officeCycleCompetition(1)" aria-label="Next competition">›</button>
+        </div>
+        <div class="of-std-cols">
+          <span>Pos</span><span>Club</span><span>Played</span><span>Won</span><span>Draw</span><span>Lost</span><span>GF</span><span>GA</span><span>GD</span><span>Pts</span><span>Next</span>
+        </div>
+        <div class="of-std-scroll" id="ofStdList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CALENDAR (ref: calender.png) ═══ -->
+  <div class="office-view" id="officeCalendarView">
+    <div class="of-cal-shell">
+      <div class="of-cal-months" id="ofCalMonths"></div>
+      <div class="of-cal-layout">
+        <div class="of-cal-left">
+          <div class="of-cal-date" id="ofCalDate"></div>
+          <div class="of-cal-league" id="ofCalLeague">—</div>
+          <div class="of-cal-crest" id="ofCalCrest"></div>
+          <div class="of-cal-club"><span id="ofCalClub">—</span></div>
+          <div class="of-cal-window" id="ofCalWindow"></div>
+          <div class="of-cal-event" id="ofCalEvent"></div>
+          <button class="of-cal-advance" onclick="calendarAdvanceToSelected()">Advance to Date</button>
+        </div>
+        <div class="of-cal-right">
+          <div class="of-cal-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="of-cal-grid" id="ofCalGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FINANCES (refs: finances_overview/transactions/budget.jpg) ═══ -->
+  <div class="office-view" id="officeFinancesView">
+    <!-- Overview -->
+    <div class="of-fin-pane is-open" id="ofFinPane-overview">
+      <div class="of-fin-left">
+        <div class="of-fin-stat"><span class="of-fin-lbl">Profit</span><span class="of-fin-big" id="ofFinProfit">—</span><span class="of-fin-ico">👛</span></div>
+        <div class="of-fin-stat"><span class="of-fin-lbl">Earnings</span><span class="of-fin-big g" id="ofFinEarnings">—</span><span class="of-fin-ico">⬆</span></div>
+        <div class="of-fin-stat is-sel"><span class="of-fin-lbl">Expenses</span><span class="of-fin-big o" id="ofFinExpenses">—</span><span class="of-fin-ico">⬇</span></div>
+      </div>
+      <div class="of-fin-main">
+        <div class="of-fin-main-title">Expenses</div>
+        <div class="of-fin-donut-row">
+          <div class="of-fin-leg" id="ofFinLegL"></div>
+          <div class="of-donut-wrap lg">
+            <svg class="of-donut" viewBox="0 0 42 42" id="ofFinDonut"></svg>
+            <div class="of-donut-center"><span class="of-donut-val sm" id="ofFinDonutVal">—</span></div>
+          </div>
+          <div class="of-fin-leg right" id="ofFinLegR"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Transactions -->
+    <div class="of-fin-pane" id="ofFinPane-transactions">
+      <div class="of-fin-left">
+        <div class="of-scroll-inner" id="ofFinTxList"></div>
+      </div>
+      <div class="of-fin-main" id="ofFinTxDetail"></div>
+    </div>
+    <!-- Budget -->
+    <div class="of-fin-pane" id="ofFinPane-budget">
+      <div class="of-fin-left">
+        <div class="of-bud-panel">
+          <div class="of-bud-sect">Income</div>
+          <div id="ofFinIncome"></div>
+          <div class="of-bud-sect">Expenses</div>
+          <div id="ofFinExpensesList"></div>
+        </div>
+      </div>
+      <div class="of-fin-main">
+        <div class="of-fin-main-title">Current Budget <span class="of-budget-num" id="ofFinCurBudget">—</span></div>
+        <div class="of-bars" id="ofFinBars"></div>
+        <div class="of-bars-foot">
+          <div><span class="of-foot-lbl">Budget Change</span><span class="of-foot-val" id="ofFinChange">0%</span></div>
+          <div><span class="of-foot-lbl">Weekly Budget</span><span class="of-foot-val" id="ofFinWeekly">£0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MY CAREER ═══ -->
+  <div class="office-view" id="officeCareerView">
+    <div class="of-car-layout">
+      <div class="of-car-left">
+        <div class="of-panel">
+          <div class="of-car-name" id="ofCarName">Manager</div>
+          <div class="of-car-nat" id="ofCarNat">—</div>
+          <div class="of-car-club" id="ofCarClub">—</div>
+          <div class="of-car-rating-row"><span class="of-car-rating" id="ofCarRating">60</span><span class="of-car-sec" id="ofCarSecurity">Stable</span></div>
+          <div class="of-car-stats">
+            <div><strong id="ofCarW">0</strong><span>WINS</span></div>
+            <div><strong id="ofCarD">0</strong><span>DRAWS</span></div>
+            <div><strong id="ofCarL">0</strong><span>LOSSES</span></div>
+            <div><strong id="ofCarGF">0</strong><span>GOALS FOR</span></div>
+            <div><strong id="ofCarGA">0</strong><span>GOALS AGST</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="of-car-right">
+        <div class="of-panel">
+          <div class="of-panel-title">Trophies</div>
+          <div class="of-scroll-inner sm" id="ofCarTrophies"></div>
+        </div>
+        <div class="of-panel">
+          <div class="of-panel-title">Career Milestones</div>
+          <div class="of-scroll-inner sm" id="ofCarMilestones"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ TEAM MANAGEMENT SCREEN ═══════════════════ -->
+<div id="teamManagementScreen" class="screen">
+
+  <!-- EA FC 26 style header: breadcrumb + section tabs -->
+  <div class="fc26-tm-topbar">
+    <div class="fc26-tm-topbar-left">
+      <span class="fc26-tm-title">Team Management</span>
+    </div>
+    <div class="fc26-tm-sectabs">
+      <span class="fc26-tm-sectab fc26-tm-sectab-active" id="tmgtTab-overview" onclick="switchTmgtTab('overview')">Squad</span>
+      <span class="fc26-tm-sectab" id="tmgtTab-stats" onclick="switchTmgtTab('stats')">Stats</span>
+      <span class="fc26-tm-sectab" onclick="homeTap('squad')">Tactics</span>
+      <span class="fc26-tm-sectab" onclick="showSquadCards()">Assignments</span>
+    </div>
+  </div>
+
+  <!-- ── OVERVIEW PANE ── -->
+  <div class="tmgt-pane" id="tmgtPane-overview" style="display:flex;">
+    <div class="tmgt-body">
+
+      <!-- Player rows panel (narrower) -->
+      <div class="tmgt-rows-panel">
+        <div class="tmgt-rows-hdr">
+          <span class="tmgt-col-hdr" style="flex:1;">Player</span>
+          <span class="tmgt-col-hdr">OVR</span>
+          <span class="tmgt-col-hdr">Age</span>
+          <span class="tmgt-col-hdr">Form</span>
+        </div>
+        <div class="tmgt-rows-list" id="tmgtOverviewList"></div>
+      </div>
+
+      <!-- Player info panel (wider) -->
+      <div class="tmgt-info-panel" id="tmgtInfoPanel">
+        <div class="tmgt-info-empty" id="tmgtInfoEmpty">
+          <span style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(160,175,205,0.3);">Select a player</span>
+        </div>
+        <div class="tmgt-info-card" id="tmgtInfoCard" style="display:none;">
+          <div class="tmgt-info-hero">
+            <div class="tmgt-info-ovr" id="tmgtInfoOvr">--</div>
+            <div>
+              <div class="tmgt-info-name" id="tmgtInfoName">--</div>
+              <div class="tmgt-info-pos" id="tmgtInfoPos">--</div>
+            </div>
+          </div>
+          <div class="tmgt-info-divider"></div>
+          <div class="tmgt-info-row"><span class="tmgt-info-lbl">Age</span><span class="tmgt-info-val" id="tmgtInfoAge">--</span></div>
+          <div class="tmgt-info-row"><span class="tmgt-info-lbl">Club</span><span class="tmgt-info-val" id="tmgtInfoClub">--</span></div>
+          <div class="tmgt-info-row"><span class="tmgt-info-lbl">Form</span><span class="tmgt-info-val" id="tmgtInfoForm">--</span></div>
+          <div class="tmgt-info-row"><span class="tmgt-info-lbl">Nationality</span><span class="tmgt-info-val" id="tmgtInfoNat">--</span></div>
+          <div class="tmgt-info-divider"></div>
+          <!-- Stat bars -->
+          <div class="tmgt-stat-row"><span class="tmgt-stat-lbl">PAC</span><div class="tmgt-stat-bar"><div class="tmgt-stat-fill" id="tmgtBarPac"></div></div><span class="tmgt-stat-val" id="tmgtValPac">--</span></div>
+          <div class="tmgt-stat-row"><span class="tmgt-stat-lbl">SHO</span><div class="tmgt-stat-bar"><div class="tmgt-stat-fill" id="tmgtBarSho"></div></div><span class="tmgt-stat-val" id="tmgtValSho">--</span></div>
+          <div class="tmgt-stat-row"><span class="tmgt-stat-lbl">PAS</span><div class="tmgt-stat-bar"><div class="tmgt-stat-fill" id="tmgtBarPas"></div></div><span class="tmgt-stat-val" id="tmgtValPas">--</span></div>
+          <div class="tmgt-stat-row"><span class="tmgt-stat-lbl">DRI</span><div class="tmgt-stat-bar"><div class="tmgt-stat-fill" id="tmgtBarDri"></div></div><span class="tmgt-stat-val" id="tmgtValDri">--</span></div>
+          <div class="tmgt-stat-row"><span class="tmgt-stat-lbl">DEF</span><div class="tmgt-stat-bar"><div class="tmgt-stat-fill" id="tmgtBarDef"></div></div><span class="tmgt-stat-val" id="tmgtValDef">--</span></div>
+          <div class="tmgt-stat-row"><span class="tmgt-stat-lbl">PHY</span><div class="tmgt-stat-bar"><div class="tmgt-stat-fill" id="tmgtBarPhy"></div></div><span class="tmgt-stat-val" id="tmgtValPhy">--</span></div>
+          <div class="tmgt-info-divider"></div>
+          <!-- Contract button placeholder -->
+          <button class="tmgt-contract-btn" onclick="fbRenewTmgt()">Renew Contract</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── STATS PANE ── -->
+  <div class="tmgt-pane" id="tmgtPane-stats" style="display:none;">
+
+    <!-- Floating sub-tabs: Attackers / Defenders -->
+    <div class="tm-float-tabs" style="padding-top:0;">
+      <span class="tmgt-subtab active" id="tmgtSub-attackers" onclick="switchTmgtSub('attackers')">Attackers</span>
+      <span class="tmgt-subtab" id="tmgtSub-defenders" onclick="switchTmgtSub('defenders')">Defenders</span>
+    </div>
+
+    <!-- Attackers stats -->
+    <div class="tmgt-stats-body" id="tmgtStatsAttackers" style="display:flex;">
+      <div class="tmgt-stats-panel">
+        <div class="tmgt-rows-hdr">
+          <span class="tmgt-col-hdr" style="flex:1;">Player</span>
+          <span class="tmgt-col-hdr">Goals</span>
+          <span class="tmgt-col-hdr">Assists</span>
+          <span class="tmgt-col-hdr">Rating</span>
+          <span class="tmgt-col-hdr">Apps</span>
+        </div>
+        <div class="tmgt-rows-list" id="tmgtAttackersList"></div>
+      </div>
+    </div>
+
+    <!-- Defenders stats -->
+    <div class="tmgt-stats-body" id="tmgtStatsDefenders" style="display:none;">
+      <div class="tmgt-stats-panel">
+        <div class="tmgt-rows-hdr">
+          <span class="tmgt-col-hdr" style="flex:1;">Player</span>
+          <span class="tmgt-col-hdr">Apps</span>
+          <span class="tmgt-col-hdr">Sheets</span>
+          <span class="tmgt-col-hdr">Cards</span>
+          <span class="tmgt-col-hdr">Rating</span>
+        </div>
+        <div class="tmgt-rows-list" id="tmgtDefendersList"></div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+<!-- ═══════════════════ SCOUTING PLAYER SEARCH ═══════════════════ -->
+<div id="scoutSearchScreen" class="screen career-section-screen">
+  <div class="career-section-topbar">
+    <span class="career-section-name">Scouting</span>
+    <span class="career-section-meta">PLAYER SEARCH NETWORK</span>
+  </div>
+  <div class="career-detail-view is-open ss-root">
+    <button class="ss-exit-btn" onclick="fbNav.back()">&#8592; Scouting</button>
+
+    <!-- ── FILTERS ── -->
+    <div class="ss-view is-open" id="ssFiltersView">
+      <div class="ss-filters-head">
+        <div>
+          <div class="ss-kicker">Scouting Search</div>
+          <div class="ss-title">Search Players</div>
+        </div>
+        <div class="ss-head-note">Set your parameters, then run the search to generate a shortlist.</div>
+      </div>
+      <div class="ss-grid" id="ssFilterGrid"></div>
+      <div class="ss-actions">
+        <button class="ss-btn ss-btn-ghost" onclick="scoutSearchReset()">Reset</button>
+        <button class="ss-btn ss-btn-primary" onclick="scoutSearchRun()">Search</button>
+      </div>
+    </div>
+
+    <!-- ── RESULTS ── -->
+    <div class="ss-view" id="ssResultsView">
+      <div class="ss-res-head">
+        <button class="ss-back-btn" onclick="scoutSearchTab('filters')">&#8249; Filters</button>
+        <div class="ss-res-title">Search Results <span id="ssResultCount">0 players</span></div>
+        <button class="ss-btn ss-btn-ghost ss-btn-sm" onclick="scoutSearchRun()">Search Again</button>
+      </div>
+      <div class="ss-res-body">
+        <div class="ss-res-left">
+          <div class="ss-res-cols"><span>Pos</span><span></span><span>Player</span><span>OVR</span><span>Age</span><span>Club</span><span>Value</span><span>Ask</span></div>
+          <div class="ss-res-list" id="ssResultsList"></div>
+        </div>
+        <div class="ss-res-right" id="ssResultsDetail"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="squad.js"></script>
+<script src="tm.js?v=218b"></script>
+<script src="devplan.js"></script>
+<script src="squadideal.js"></script>
+<script src="training.js"></script>
+<script src="table.js"></script>
+<script src="engine.js"></script>
+<script src="main.js?v=218b"></script>
+<script src="transfers.js"></script>
+<script src="negotiations.js"></script>
+<script src="scoutsearch.js"></script>
+<script src="inquiry.js"></script>
+<script src="stats.js"></script>
+<script src="media.js"></script>
+<script src="squadhub.js?v=218b"></script>
+<script src="academy.js"></script>
+<script src="office.js"></script>
+
+</body>
+</html>
+
+<!-- ═══════════════════ MEDIA SCREEN ═══════════════════ -->
+<div id="mediaScreen" class="screen">
+
+  <!-- Floating header -->
+  <div class="ftext-row" style="justify-content:space-between;">
+    <span class="ftext-title">MEDIA</span>
+    <span style="width:40px;"></span>
+  </div>
+
+  <!-- Sub-tab rail: News -->
+  <div class="section-tab-rail" id="mediaTabRail">
+    <span class="is-active" onclick="unifiedSub('media','news','News')">News</span>
+  </div>
+
+  <!-- Feed -->
+  <div class="media-feed-wrap">
+    <div class="media-feed-list" id="mediaFeedList">
+      <div class="media-empty">No media coverage yet. Play matches and sign players to generate news.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Shared career shell: persistent primary nav + secondary carousel + content router -->
+<script src="th.js?v=1"></script>
+<script src="nav.js?v=218b"></script>
